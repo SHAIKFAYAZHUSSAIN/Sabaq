@@ -1,3 +1,5 @@
+import { IndexedDbExpandedDictionary } from '../engine/dictionary/expandedDictionary';
+import { LookupCoordinator } from '../engine/dictionary/lookupCoordinator';
 import { SabaqEngine } from '../engine/index';
 import {
   getUnfamiliarLemmaList,
@@ -26,6 +28,9 @@ const engine = new SabaqEngine(async (relativePath: string) => {
   }
   return resp.text();
 });
+
+const expandedDictionary = new IndexedDbExpandedDictionary();
+const coordinator = new LookupCoordinator(engine, expandedDictionary);
 
 // Warm metadata/frequency/phrases lazily when requested or installed
 chrome.runtime.onInstalled.addListener(async (details) => {
@@ -111,7 +116,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             req.unfamiliarLemmas = getUnfamiliarLemmaList(fam);
           }
 
-          const result = await engine.lookup(req);
+          const result = await coordinator.lookup(req, {
+            enableOnlineFallback: settings.enableOnlineFallback,
+            autoExpandDictionary: settings.autoExpandDictionary,
+            strictOfflineMode: settings.strictOfflineMode,
+            expandedStorageLimitMB: settings.expandedStorageLimitMB,
+            forceOnlineRetry: Boolean(message.payload?.forceOnlineRetry),
+          });
 
           // Update local familiarity & history if user enabled them
           if (settings.enablePersonalization && !result.isUnknown) {
@@ -185,6 +196,47 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         case 'SABAQ_CLEAR_CACHE': {
           engine.clearCache();
           sendResponse({ ok: true });
+          break;
+        }
+
+        case 'SABAQ_EXPANDED_STATS': {
+          const stats = await expandedDictionary.getStats();
+          sendResponse({ ok: true, stats });
+          break;
+        }
+
+        case 'SABAQ_EXPANDED_LIST': {
+          const entries = await expandedDictionary.getAll();
+          sendResponse({ ok: true, entries });
+          break;
+        }
+
+        case 'SABAQ_EXPANDED_DELETE': {
+          const lemma = typeof message.payload?.lemma === 'string' ? message.payload.lemma : '';
+          if (lemma) await expandedDictionary.remove(lemma);
+          engine.clearCache();
+          sendResponse({ ok: true });
+          break;
+        }
+
+        case 'SABAQ_EXPANDED_CLEAR': {
+          await expandedDictionary.clear();
+          engine.clearCache();
+          sendResponse({ ok: true });
+          break;
+        }
+
+        case 'SABAQ_EXPANDED_EXPORT': {
+          const data = await expandedDictionary.exportJson();
+          sendResponse({ ok: true, data });
+          break;
+        }
+
+        case 'SABAQ_EXPANDED_IMPORT': {
+          const raw = typeof message.payload?.raw === 'string' ? message.payload.raw : '';
+          const res = await expandedDictionary.importJson(raw);
+          engine.clearCache();
+          sendResponse({ ok: true, ...res });
           break;
         }
 

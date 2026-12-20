@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   clearFamiliarity,
@@ -8,7 +8,14 @@ import {
   updateSettings,
 } from '../storage/index';
 import '../styles/theme.css';
-import { DEFAULT_SETTINGS, ReaderLevel, ThemeMode, UserSettings } from '../types/index';
+import {
+  DEFAULT_SETTINGS,
+  ExpandedDictionaryEntry,
+  ExpandedDictionaryStats,
+  ReaderLevel,
+  ThemeMode,
+  UserSettings,
+} from '../types/index';
 
 function Settings() {
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
@@ -20,6 +27,24 @@ function Settings() {
   } | null>(null);
   const [newHost, setNewHost] = useState('');
   const [notice, setNotice] = useState('');
+  const [expStats, setExpStats] = useState<ExpandedDictionaryStats | null>(null);
+  const [expEntries, setExpEntries] = useState<ExpandedDictionaryEntry[]>([]);
+  const [expSearch, setExpSearch] = useState('');
+  const [showExpanded, setShowExpanded] = useState(false);
+  const expFileRef = useRef<HTMLInputElement>(null);
+
+  const loadExpandedInfo = async () => {
+    try {
+      const [sResp, lResp] = await Promise.all([
+        chrome.runtime.sendMessage({ type: 'SABAQ_EXPANDED_STATS' }),
+        chrome.runtime.sendMessage({ type: 'SABAQ_EXPANDED_LIST' }),
+      ]);
+      if (sResp?.ok) setExpStats(sResp.stats);
+      if (lResp?.ok) setExpEntries(lResp.entries ?? []);
+    } catch {
+      // Ignore if SW asleep
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -32,8 +57,26 @@ function Settings() {
       } catch {
         // Ignore if SW asleep
       }
+      await loadExpandedInfo();
     })();
   }, []);
+
+  const toggleOnlineFallback = async (checked: boolean) => {
+    if (checked && chrome.permissions?.request) {
+      try {
+        const granted = await chrome.permissions.request({
+          origins: ['https://api.dictionaryapi.dev/*', 'https://en.wiktionary.org/*'],
+        });
+        if (!granted) {
+          setNotice('Online dictionary permission was not granted.');
+          return;
+        }
+      } catch {
+        // Proceed if browser already permits optional hosts
+      }
+    }
+    await save({ enableOnlineFallback: checked, onlineConsentAnswered: true });
+  };
 
   const save = async (patch: Partial<UserSettings>) => {
     const next = await updateSettings(patch);
@@ -143,6 +186,165 @@ function Settings() {
             <div>Local dictionary and ranking model bundled inside extension.</div>
           )}
         </div>
+      </Section>
+
+      {/* Dictionary (V3.1 Hybrid Expansion) */}
+      <Section title="Dictionary">
+        <Row
+          label="Online dictionary fallback"
+          desc="Look up missing words online when the offline dictionary cannot provide a reliable meaning. Only the lookup term is shared."
+        >
+          <input
+            type="checkbox"
+            checked={settings.enableOnlineFallback}
+            disabled={settings.strictOfflineMode}
+            onChange={(e) => toggleOnlineFallback(e.target.checked)}
+          />
+        </Row>
+        <Row
+          label="Automatically expand offline dictionary"
+          desc="Save newly discovered CC BY-SA dictionary entries on this device for future offline use."
+        >
+          <input
+            type="checkbox"
+            checked={settings.autoExpandDictionary}
+            onChange={(e) => save({ autoExpandDictionary: e.target.checked })}
+          />
+        </Row>
+        <Row
+          label="Strict offline mode"
+          desc="Prevent all external dictionary requests. Overrides online fallback completely."
+        >
+          <input
+            type="checkbox"
+            checked={settings.strictOfflineMode}
+            onChange={(e) => save({ strictOfflineMode: e.target.checked })}
+          />
+        </Row>
+        <Row label="Expanded storage limit" desc="Maximum local space allowed for newly discovered entries.">
+          <select
+            value={settings.expandedStorageLimitMB}
+            onChange={(e) => save({ expandedStorageLimitMB: Number(e.target.value) })}
+            style={selectStyle}
+          >
+            <option value={10}>10 MB</option>
+            <option value={25}>25 MB</option>
+            <option value={50}>50 MB</option>
+            <option value={100}>100 MB</option>
+          </select>
+        </Row>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, padding: '12px 0', borderTop: '1px solid var(--sabaq-border)', fontSize: 12.5 }}>
+          <div>
+            <div style={{ color: 'var(--sabaq-text-muted)' }}>Base words</div>
+            <strong>{engineInfo ? engineInfo.uniqueLemmas.toLocaleString() : '—'}</strong>
+          </div>
+          <div>
+            <div style={{ color: 'var(--sabaq-text-muted)' }}>Discovered</div>
+            <strong>{expStats ? expStats.expandedWords.toLocaleString() : '0'}</strong>
+          </div>
+          <div>
+            <div style={{ color: 'var(--sabaq-text-muted)' }}>New meanings</div>
+            <strong>{expStats ? expStats.expandedMeanings.toLocaleString() : '0'}</strong>
+          </div>
+          <div>
+            <div style={{ color: 'var(--sabaq-text-muted)' }}>Storage used</div>
+            <strong>{expStats ? `${(expStats.estimatedStorageBytes / 1024).toFixed(1)} KB` : '0 KB'}</strong>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 8 }}>
+          <button className="sabaq-btn" onClick={() => { setShowExpanded((v) => !v); loadExpandedInfo(); }}>
+            {showExpanded ? 'Hide discovered words' : 'Manage discovered words'}
+          </button>
+          <button
+            className="sabaq-btn"
+            onClick={async () => {
+              const resp = await chrome.runtime.sendMessage({ type: 'SABAQ_EXPANDED_EXPORT' });
+              if (resp?.ok) {
+                const blob = new Blob([resp.data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'sabaq-expanded-dictionary.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                setNotice('Exported expanded dictionary.');
+              }
+            }}
+          >
+            Export JSON
+          </button>
+          <button className="sabaq-btn" onClick={() => expFileRef.current?.click()}>Import JSON</button>
+          <input
+            ref={expFileRef}
+            type="file"
+            accept=".json,application/json"
+            style={{ display: 'none' }}
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              const raw = await f.text();
+              const resp = await chrome.runtime.sendMessage({ type: 'SABAQ_EXPANDED_IMPORT', payload: { raw } });
+              if (resp?.ok && resp.valid) {
+                setNotice(`Imported ${resp.importedEntries} entries.`);
+                await loadExpandedInfo();
+              } else {
+                setNotice(`Import failed: ${resp?.error ?? 'invalid file'}`);
+              }
+              if (expFileRef.current) expFileRef.current.value = '';
+            }}
+          />
+          <button
+            className="sabaq-btn sabaq-btn-danger"
+            onClick={async () => {
+              if (!confirm('Clear only the expanded offline dictionary? Your bundled dictionary and saved vocabulary stay untouched.')) return;
+              await chrome.runtime.sendMessage({ type: 'SABAQ_EXPANDED_CLEAR' });
+              await loadExpandedInfo();
+              setNotice('Expanded dictionary cleared.');
+            }}
+          >
+            Clear expanded
+          </button>
+        </div>
+
+        {showExpanded && (
+          <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--sabaq-border)' }}>
+            <input
+              type="search"
+              value={expSearch}
+              onChange={(e) => setExpSearch(e.target.value)}
+              placeholder="Search discovered words…"
+              style={{ width: '100%', padding: '7px 10px', borderRadius: 8, border: '1px solid var(--sabaq-border)', background: 'var(--sabaq-cream)', fontSize: 13, marginBottom: 8 }}
+            />
+            {expEntries.filter((x) => !expSearch || x.lemma.includes(expSearch.toLowerCase())).length === 0 ? (
+              <div style={{ fontSize: 12.5, color: 'var(--sabaq-text-muted)' }}>No discovered entries yet.</div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 260, overflowY: 'auto' }}>
+                {expEntries
+                  .filter((x) => !expSearch || x.lemma.includes(expSearch.toLowerCase()))
+                  .map((entry) => (
+                    <div key={entry.lemma} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 8, background: 'var(--sabaq-cream)', border: '1px solid var(--sabaq-border)', fontSize: 12.5 }}>
+                      <div>
+                        <strong className="sabaq-serif">{entry.lemma}</strong>{' '}
+                        <span style={{ color: 'var(--sabaq-text-muted)' }}>({entry.meanings.length} meaning{entry.meanings.length === 1 ? '' : 's'} &middot; {entry.meanings[0]?.source})</span>
+                      </div>
+                      <button
+                        className="sabaq-btn sabaq-btn-danger"
+                        style={{ padding: '3px 8px', fontSize: 11 }}
+                        onClick={async () => {
+                          await chrome.runtime.sendMessage({ type: 'SABAQ_EXPANDED_DELETE', payload: { lemma: entry.lemma } });
+                          await loadExpandedInfo();
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+        )}
       </Section>
 
       {/* Privacy */}

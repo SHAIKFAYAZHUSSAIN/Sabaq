@@ -318,4 +318,114 @@ export class SabaqEngine {
     this.cache.set(cacheKey, result);
     return result;
   }
+
+  /**
+   * Run Sabaq's full local RAG + trained WSD ranker + simplification pipeline
+   * against externally supplied candidate senses (e.g. from the expanded
+   * IndexedDB dictionary overlay or newly acquired online dictionary entry).
+   */
+  async lookupWithExtraSenses(
+    req: LookupRequest,
+    resolvedLemma: string,
+    extraSenses: DictionarySense[]
+  ): Promise<LookupResponse> {
+    const startMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    await this.init();
+
+    const meta = await this.dictionary.getMeta();
+    const model = await this.dictionary.getRankerModel();
+    const modelVersion = model?.version ?? 'heuristic-baseline-v1';
+    const cleanedSelection = cleanSelectionText(req.selectedText);
+    const sentence = req.sentence || cleanedSelection;
+    const unfamiliarSet = new Set((req.unfamiliarLemmas ?? []).map((w) => w.toLowerCase()));
+    const readerLevel = req.readerLevel ?? 'adaptive';
+
+    let selStart = req.selectionStart;
+    let selEnd = req.selectionEnd;
+    if (selStart < 0 || selEnd <= selStart || selEnd > sentence.length) {
+      const found = sentence.toLowerCase().indexOf(cleanedSelection.toLowerCase());
+      selStart = found >= 0 ? found : 0;
+      selEnd = found >= 0 ? found + cleanedSelection.length : sentence.length;
+    }
+
+    const availablePos = Array.from(new Set(extraSenses.map((c) => c.p))) as PosTag[];
+    const posEst = estimatePosInContext(sentence, selStart, selEnd, availablePos);
+
+    const ragExpansion = extraSenses.length > 1
+      ? await this.rag.expandContext(sentence, resolvedLemma, req.previousSentence, req.nextSentence)
+      : { expandedWeights: new Map<string, number>(), bridgeTerms: [], groundedCount: 0 };
+
+    const ranked = rankSenses(
+      extraSenses,
+      {
+        targetLemma: resolvedLemma,
+        sentence,
+        previousSentence: req.previousSentence,
+        nextSentence: req.nextSentence,
+        selectionStart: selStart,
+        selectionEnd: selEnd,
+        posBest: posEst.best,
+        posProbs: posEst.probs,
+        getZipf: (w) => this.dictionary.getZipf(w),
+      },
+      model,
+      ragExpansion.expandedWeights
+    );
+
+    const best = ranked[0];
+    const sentWords = tokenize(sentence).filter((t) => t.isWord).length;
+    const conf = estimateConfidence(ranked, sentWords, false);
+    const simp = buildSimplification({
+      selectedText: cleanedSelection,
+      lemma: resolvedLemma,
+      sentence,
+      selectionStart: selStart,
+      selectionEnd: selEnd,
+      sense: best.sense,
+      getZipf: (w) => this.dictionary.getZipf(w),
+      unfamiliarLemmas: unfamiliarSet,
+      readerLevel,
+      confidenceLabel: conf.label,
+    });
+
+    const alternativeMeanings: AlternativeMeaning[] = ranked.slice(1, 4).map((item) => ({
+      synsetId: item.sense.id,
+      partOfSpeech: posTagToLabel(item.sense.p),
+      meaning: simplifyGloss(item.sense.d, resolvedLemma, 120),
+      synonyms: (item.sense.s ?? []).slice(0, 4).map((s) => s.replace(/_/g, ' ')),
+      example: item.sense.e?.[0],
+      score: Number(item.score.toFixed(3)),
+    }));
+
+    const elapsed = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - startMs;
+    return {
+      selectedText: cleanedSelection,
+      lemma: resolvedLemma,
+      resolvedExpression: cleanedSelection,
+      partOfSpeech: posTagToLabel(best.sense.p) as PosLabel,
+      synsetId: best.sense.id,
+      contextualMeaning: simp.contextualMeaning,
+      plainDefinition: simp.plainDefinition,
+      contextualReplacement: simp.contextualReplacement,
+      simplifiedSentence: simp.simplifiedSentence,
+      canReplaceInline: simp.canReplaceInline,
+      replacementReason: simp.replacementReason,
+      alternativeMeanings,
+      synonyms: (best.sense.s ?? []).map((s) => s.replace(/_/g, ' ')).slice(0, 6),
+      examples: (best.sense.e ?? []).slice(0, 2),
+      relatedConcepts: (best.sense.h ?? []).slice(0, 4),
+      whyItFits: best.evidenceSummary,
+      confidence: conf.confidence,
+      confidenceLabel: conf.label,
+      isIdiom: false,
+      isPhrase: resolvedLemma.includes(' '),
+      isUnknown: false,
+      source: 'local',
+      processingTimeMs: Number(elapsed.toFixed(2)),
+      dictionaryVersion: meta.dictionaryVersion,
+      modelVersion,
+      expressionStart: selStart,
+      expressionEnd: selEnd,
+    };
+  }
 }

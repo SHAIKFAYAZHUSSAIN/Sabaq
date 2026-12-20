@@ -1,6 +1,6 @@
 {
   "name": "sabaq",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Sabaq — Every word, in your words. Offline-first, privacy-first contextual reading companion Chrome extension.",
   "private": true,
   "type": "module",

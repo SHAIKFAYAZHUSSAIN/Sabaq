@@ -393,7 +393,7 @@ function renderCard(result: LookupResponse | null, loading = false, errorMsg?: s
   card.appendChild(header);
 
   if (loading) {
-    card.appendChild(createEl('div', 'sabaq-loading', 'Reading in context…'));
+    card.appendChild(createEl('div', 'sabaq-loading', 'Finding the right meaning…'));
   } else if (errorMsg || !result) {
     card.appendChild(createEl('p', 'sabaq-meaning', errorMsg ?? 'Could not analyze this selection right now.'));
   } else {
@@ -447,6 +447,46 @@ function renderCard(result: LookupResponse | null, loading = false, errorMsg?: s
 
     // Primary explanation
     card.appendChild(createEl('p', 'sabaq-meaning', result.contextualMeaning));
+
+    // Subtle status badges for hybrid dictionary state
+    if (result.addedToOfflineDictionary) {
+      card.appendChild(createEl('p', 'sabaq-confidence-note', 'Added to your offline dictionary.'));
+    } else if (result.isUnknown && settings.enableOnlineFallback && !settings.strictOfflineMode) {
+      const retryBtn = createEl('button', 'sabaq-action-btn', 'Try again');
+      retryBtn.style.marginBottom = '8px';
+      retryBtn.addEventListener('click', () => {
+        if (currentContext) runLookup(currentContext, undefined, true);
+      });
+      card.appendChild(retryBtn);
+    } else if (result.isUnknown && !settings.onlineConsentAnswered && !settings.strictOfflineMode) {
+      const consent = createEl('div', 'sabaq-simplified');
+      consent.appendChild(createEl('strong', undefined, 'Let your dictionary grow'));
+      consent.appendChild(document.createTextNode('Look up missing words online and save them for offline reading. Only the word is shared.'));
+      const btnRow = createEl('div', 'sabaq-actions');
+      btnRow.style.marginTop = '8px';
+      const allowBtn = createEl('button', 'sabaq-action-btn primary', 'Enable online fallback');
+      allowBtn.addEventListener('click', async () => {
+        settings = { ...settings, enableOnlineFallback: true, onlineConsentAnswered: true };
+        await chrome.storage.local.set({ sabaq_settings: settings });
+        if (currentContext) runLookup(currentContext, undefined, true);
+      });
+      const stayBtn = createEl('button', 'sabaq-action-btn', 'Stay offline');
+      stayBtn.addEventListener('click', async () => {
+        settings = { ...settings, enableOnlineFallback: false, onlineConsentAnswered: true };
+        await chrome.storage.local.set({ sabaq_settings: settings });
+        renderCard(currentResult, false);
+      });
+      btnRow.appendChild(allowBtn);
+      btnRow.appendChild(stayBtn);
+      consent.appendChild(btnRow);
+      card.appendChild(consent);
+    }
+
+    if (result.spellingSuggestions && result.spellingSuggestions.length > 0) {
+      card.appendChild(
+        createEl('p', 'sabaq-confidence-note', `Did you mean: ${result.spellingSuggestions.join(', ')}?`)
+      );
+    }
 
     // Confidence note only when medium/low
     if (result.confidenceLabel === 'low' && !result.isUnknown) {
@@ -583,7 +623,7 @@ function renderCard(result: LookupResponse | null, loading = false, errorMsg?: s
   }
 }
 
-async function sendLookupMessage(ctx: SelectionContext, overrideLevel?: 'simple') {
+async function sendLookupMessage(ctx: SelectionContext, overrideLevel?: 'simple', forceOnlineRetry = false) {
   return chrome.runtime.sendMessage({
     type: 'SABAQ_LOOKUP',
     payload: {
@@ -594,21 +634,22 @@ async function sendLookupMessage(ctx: SelectionContext, overrideLevel?: 'simple'
       selectionStart: ctx.selectionStart,
       selectionEnd: ctx.selectionEnd,
       readerLevel: overrideLevel,
+      forceOnlineRetry,
     },
   });
 }
 
-async function runLookup(ctx: SelectionContext, overrideLevel?: 'simple'): Promise<void> {
+async function runLookup(ctx: SelectionContext, overrideLevel?: 'simple', forceOnlineRetry = false): Promise<void> {
   isSaved = false;
   renderCard(null, true);
   try {
     let resp;
     try {
-      resp = await sendLookupMessage(ctx, overrideLevel);
+      resp = await sendLookupMessage(ctx, overrideLevel, forceOnlineRetry);
     } catch {
       // Retry once if the MV3 service worker was waking up
       await new Promise((r) => setTimeout(r, 150));
-      resp = await sendLookupMessage(ctx, overrideLevel);
+      resp = await sendLookupMessage(ctx, overrideLevel, forceOnlineRetry);
     }
     if (resp?.ok && resp.result) {
       currentResult = resp.result as LookupResponse;

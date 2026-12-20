@@ -87,13 +87,59 @@ export interface LookupResponse {
   isIdiom: boolean;
   isPhrase: boolean;
   isUnknown: boolean;
-  source: 'local' | 'cache' | 'fallback';
+  source: 'local' | 'cache' | 'fallback' | 'online_expanded';
+  /** Whether the word was found in bundled or expanded offline dictionary */
+  isOfflineAvailable?: boolean;
+  /** True only after a successful persistent write to the expanded dictionary */
+  addedToOfflineDictionary?: boolean;
+  /** Attribution metadata when a sense originated from an online provider */
+  sourceProvider?: string;
+  sourceLicense?: string;
+  sourceAttribution?: string;
+  phonetic?: string;
+  spellingSuggestions?: string[];
   processingTimeMs: number;
   dictionaryVersion: string;
   modelVersion: string;
   /** Original span offsets in sentence for resolvedExpression */
   expressionStart: number;
   expressionEnd: number;
+}
+
+export interface ExpandedMeaning {
+  senseId: string;
+  partOfSpeech: PosTag;
+  definition: string;
+  simplifiedDefinition?: string;
+  synonyms: string[];
+  antonyms: string[];
+  examples: string[];
+  relatedWords: string[];
+  source: string;
+  sourceUrl: string;
+  license: string;
+  attribution: string;
+  retrievedAt: string;
+}
+
+export interface ExpandedDictionaryEntry {
+  id: string;
+  lemma: string;
+  language: 'en';
+  surfaceForms: string[];
+  phonetic?: string;
+  meanings: ExpandedMeaning[];
+  createdAt: string;
+  updatedAt: string;
+  schemaVersion: number;
+}
+
+export interface ExpandedDictionaryStats {
+  expandedWords: number;
+  expandedMeanings: number;
+  estimatedStorageBytes: number;
+  lastExpansionAt: string | null;
+  providerCounts: Record<string, number>;
 }
 
 export interface RankerModel {
@@ -158,6 +204,11 @@ export interface UserSettings {
   excludedHosts: string[];
   onboardingCompleted: boolean;
   learningRemindersEnabled: boolean;
+  enableOnlineFallback: boolean;
+  autoExpandDictionary: boolean;
+  strictOfflineMode: boolean;
+  expandedStorageLimitMB: number;
+  onlineConsentAnswered: boolean;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -178,6 +229,11 @@ export const DEFAULT_SETTINGS: UserSettings = {
   excludedHosts: [],
   onboardingCompleted: false,
   learningRemindersEnabled: false,
+  enableOnlineFallback: false,
+  autoExpandDictionary: true,
+  strictOfflineMode: false,
+  expandedStorageLimitMB: 50,
+  onlineConsentAnswered: false,
 };
 
 export interface DictionaryMeta {

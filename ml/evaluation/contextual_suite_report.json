@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-12-20T11:15:06.091Z",
+  "timestamp": "2026-12-20T12:09:23.295Z",
   "totalCases": 112,
-  "coldInitMs": 26.29,
-  "warmMedianMs": 1.95,
-  "warmP95Ms": 61.58,
+  "coldInitMs": 20.87,
+  "warmMedianMs": 0.56,
+  "warmP95Ms": 16.57,
   "wsd": {
     "hit": 46,
     "total": 68,

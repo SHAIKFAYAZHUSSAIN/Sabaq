@@ -10,6 +10,13 @@ Sabaq is engineered so that **your reading stays yours**.
 - Sabaq does **not** include analytics, tracking pixels, crash-reporting beacons, or advertisements.
 - Sabaq does **not** read password fields, editable inputs, hidden nodes, or unrelated background tabs.
 
+## Optional Online Dictionary Fallback (V3.1)
+Online fallback is **disabled by default**. If you explicitly enable it in Settings (or via the one-time prompt *"Let your dictionary grow"*):
+- Sabaq sends **only the isolated lookup word or short phrase** (never the sentence, paragraph, page URL, title, saved vocabulary, or reading history) to `api.dictionaryapi.dev` or `en.wiktionary.org`.
+- Emails, URLs, numbers, tokens, and strings longer than 3 words are blocked locally before any request.
+- Standard network metadata (such as your IP address) is visible to the dictionary provider when a lookup is made.
+- Turning on **Strict offline mode** overrides every online lookup feature and guarantees zero external dictionary requests.
+
 ## Data Stored Locally on Your Device
 All data stays inside your browser's local storage (`chrome.storage.local` and `IndexedDB`):
 - **Preferences:** theme, icon size, explanation level, and paused website hostnames.
