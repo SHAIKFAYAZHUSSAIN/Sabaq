@@ -736,7 +736,7 @@
           <h2>Start reading with Sabaq today</h2>
           <p>
             Understanding what you read should be free. Download the latest offline-capable build or
-            explore the open-source codebase and evaluation reports on GitHub.
+            explore the codebase and evaluation reports on GitHub.
           </p>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 10px">
@@ -753,7 +753,10 @@
       </div>
 
       <footer>
-        <div><span class="urdu-wordmark" lang="ur" dir="rtl" style="font-size: 16px; color: var(--wordmark); margin-inline-end: 6px;">سبق</span> &mdash; Every word, in your words. Built with Open English WordNet 2026 (CC BY 4.0).</div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div><span class="urdu-wordmark" lang="ur" dir="rtl" style="font-size: 16px; color: var(--wordmark); margin-inline-end: 6px;">سبق</span> &mdash; Every word, in your words. Built with Open English WordNet 2026 (CC BY 4.0).</div>
+          <div style="font-size: 12px; opacity: 0.9;">&copy; <span id="copyrightYear">2026</span> Shaik Fayaz Hussain. All rights reserved.</div>
+        </div>
         <div>
           <a href="https://github.com/SHAIKFAYAZHUSSAIN/Sabaq" target="_blank" rel="noopener">Source on GitHub</a>
         </div>
@@ -761,6 +764,12 @@
     </main>
     <script>
       (function () {
+        var yrEl = document.getElementById("copyrightYear");
+        if (yrEl) {
+          var start = 2026;
+          var now = new Date().getFullYear();
+          yrEl.textContent = now > start ? start + "\u2013" + now : String(start);
+        }
         var root = document.documentElement;
         var btn = document.getElementById("themeToggle");
         function apply(theme) {

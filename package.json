@@ -2,6 +2,8 @@
   "name": "sabaq",
   "version": "3.2.1",
   "description": "Sabaq — Every word, in your words. Offline-first, privacy-first contextual reading companion Chrome extension.",
+  "author": "Shaik Fayaz Hussain",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
   "scripts": {

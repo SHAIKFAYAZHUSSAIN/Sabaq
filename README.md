@@ -80,4 +80,8 @@ python ml/training/train_ranker.py
 - [docs/CHROME_WEB_STORE.md](docs/CHROME_WEB_STORE.md)
 
 ## License & Attribution
-Sabaq code is maintained locally in this repository. Bundled linguistic data uses **Open English WordNet 2026** (CC BY 4.0 + Princeton WordNet License) and English word frequencies. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full details.
+Original software in this repository is governed by [LICENSE](LICENSE). Bundled third-party linguistic data, libraries, and fonts remain subject to their respective licences (including **Open English WordNet 2026** under CC BY 4.0 + Princeton WordNet License, **Free Dictionary API** under CC BY-SA 3.0, **Wiktionary** under CC BY-SA 4.0, and **Noto Nastaliq Urdu / Noto Naskh Arabic** under SIL OFL 1.1). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full details.
+
+## Copyright
+
+© 2026 Shaik Fayaz Hussain. All rights reserved.
