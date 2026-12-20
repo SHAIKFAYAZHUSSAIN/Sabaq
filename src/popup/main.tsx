@@ -9,6 +9,7 @@ function Popup() {
   const [recentWords, setRecentWords] = useState<VocabularyItem[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [currentHost, setCurrentHost] = useState<string>('');
+  const [currentTabUrl, setCurrentTabUrl] = useState<string>('');
   const [wordCount, setWordCount] = useState<number>(0);
 
   useEffect(() => {
@@ -25,6 +26,7 @@ function Popup() {
         const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
         if (tab?.url && /^https?:\/\//.test(tab.url)) {
           setCurrentHost(new URL(tab.url).hostname);
+          setCurrentTabUrl(tab.url);
         }
       } catch {
         // Ignore restricted tabs
@@ -170,8 +172,26 @@ function Popup() {
       </div>
 
       {/* Navigation */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 8 }}>
+        <button
+          className="sabaq-btn sabaq-btn-primary"
+          onClick={() => openPage('reader.html')}
+          style={{ width: '100%' }}
+        >
+          Open PDF Reader
+        </button>
+        {currentTabUrl && /\.pdf($|\?)/i.test(currentTabUrl) && (
+          <button
+            className="sabaq-btn"
+            onClick={() => chrome.tabs.create({ url: `${chrome.runtime.getURL('reader.html')}?url=${encodeURIComponent(currentTabUrl)}` })}
+            style={{ width: '100%', borderColor: 'var(--sabaq-gold)' }}
+          >
+            Open this PDF
+          </button>
+        )}
+      </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <button className="sabaq-btn sabaq-btn-primary" onClick={() => openPage('dashboard.html')}>
+        <button className="sabaq-btn" onClick={() => openPage('dashboard.html')}>
           Vocabulary Library
         </button>
         <button className="sabaq-btn" onClick={() => openPage('settings.html')}>

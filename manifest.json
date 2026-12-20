@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Sabaq — Contextual Reading Companion",
   "short_name": "Sabaq",
-  "version": "3.1.0",
+  "version": "3.2.1",
   "description": "Every word, in your words. Offline-first, privacy-first contextual dictionary and reading companion that preserves reading continuity.",
   "icons": {
     "16": "assets/icons/sabaq-16.png",
@@ -34,7 +34,8 @@
   "options_page": "settings.html",
   "permissions": [
     "storage",
-    "activeTab"
+    "activeTab",
+    "contextMenus"
   ],
   "optional_host_permissions": [
     "https://api.dictionaryapi.dev/*",

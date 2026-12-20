@@ -1,0 +1,138 @@
+/* Official .textLayer styles aligned with pdfjs-dist@6.5.438 */
+.textLayer {
+  color-scheme: only light;
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  -webkit-text-size-adjust: none;
+  -moz-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 2;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  box-sizing: content-box;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-sizing: content-box;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.textLayer .markedContent {
+  display: contents;
+}
+
+.textLayer span[role="img"] {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+.textLayer ::selection {
+  background: rgba(35, 71, 54, 0.28);
+  color: transparent;
+}
+
+.textLayer ::-moz-selection {
+  background: rgba(35, 71, 54, 0.28);
+  color: transparent;
+}
+
+.textLayer br::selection {
+  background: transparent;
+}
+
+.textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+.textLayer.selecting .endOfContent {
+  top: 0;
+}
+
+/* Dev-only selection diagnostic overlay (active only with ?debugSelection=1) */
+.sabaq-debug-page canvas {
+  outline: 2px solid #16a34a;
+}
+.sabaq-debug-page .textLayer {
+  outline: 2px dashed #2563eb;
+}
+.sabaq-debug-page .textLayer span {
+  background: rgba(37, 99, 235, 0.08);
+}
+.sabaq-debug-rect {
+  position: fixed;
+  border: 1.5px solid #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  pointer-events: none;
+  z-index: 999;
+}
+.sabaq-debug-anchor {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 999px;
+  background: #7c3aed;
+  pointer-events: none;
+  z-index: 1000;
+}
+.sabaq-debug-panel {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  background: rgba(16, 26, 21, 0.92);
+  color: #f8f5ec;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: 8px;
+  z-index: 1001;
+  max-width: 380px;
+  pointer-events: none;
+}

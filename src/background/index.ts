@@ -45,6 +45,30 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   } catch (err) {
     console.warn('Sabaq initialization deferred:', err);
   }
+  try {
+    chrome.contextMenus.removeAll(() => {
+      chrome.contextMenus.create({
+        id: 'open-in-sabaq-reader',
+        title: 'Open in سبق Reader',
+        contexts: ['link', 'page'],
+        targetUrlPatterns: ['*://*/*.pdf', '*://*/*.pdf?*', '*://*/*.PDF', '*://*/*.PDF?*'],
+      });
+    });
+  } catch {
+    // Ignore if contextMenus unavailable
+  }
+});
+
+chrome.contextMenus?.onClicked?.addListener((info) => {
+  if (info.menuItemId !== 'open-in-sabaq-reader') return;
+  const targetUrl = info.linkUrl || info.pageUrl;
+  if (targetUrl && /^https?:\/\//i.test(targetUrl)) {
+    chrome.tabs.create({
+      url: `${chrome.runtime.getURL('reader.html')}?url=${encodeURIComponent(targetUrl)}`,
+    });
+  } else {
+    chrome.tabs.create({ url: chrome.runtime.getURL('reader.html') });
+  }
 });
 
 // Keyboard shortcut support (Alt+S)
@@ -242,7 +266,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         case 'SABAQ_OPEN_PAGE': {
           const page = typeof message.payload?.page === 'string' ? message.payload.page : 'dashboard.html';
-          const allowed = new Set(['dashboard.html', 'settings.html', 'onboarding.html']);
+          const allowed = new Set(['dashboard.html', 'settings.html', 'onboarding.html', 'reader.html']);
           const target = allowed.has(page) ? page : 'dashboard.html';
           await chrome.tabs.create({ url: chrome.runtime.getURL(target) });
           sendResponse({ ok: true });

@@ -1,6 +1,6 @@
 {
   "name": "sabaq",
-  "version": "3.1.0",
+  "version": "3.2.1",
   "description": "Sabaq — Every word, in your words. Offline-first, privacy-first contextual reading companion Chrome extension.",
   "private": true,
   "type": "module",
@@ -17,6 +17,7 @@
     "train-model": "python ml/training/train_ranker.py"
   },
   "dependencies": {
+    "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

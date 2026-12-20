@@ -50,6 +50,7 @@ const uiPages = [
   { name: 'dashboard', entry: 'src/dashboard/main.tsx' },
   { name: 'settings', entry: 'src/settings/main.tsx' },
   { name: 'onboarding', entry: 'src/onboarding/main.tsx' },
+  { name: 'reader', entry: 'src/reader/main.tsx' },
 ];
 
 for (const page of uiPages) {
@@ -73,9 +74,17 @@ for (const page of uiPages) {
 }
 
 // Copy manifest, official icons, and offline resources
-console.log('Copying manifest.json, assets/, and resources/ ...');
+console.log('Copying manifest.json, assets/, resources/, and local PDF.js worker...');
 fs.copyFileSync(path.join(ROOT, 'manifest.json'), path.join(DIST, 'manifest.json'));
 copyDir(path.join(ROOT, 'assets'), path.join(DIST, 'assets'));
 copyDir(path.join(ROOT, 'resources'), path.join(DIST, 'resources'));
+
+const pdfWorkerSrc = path.join(ROOT, 'node_modules/pdfjs-dist/build/pdf.worker.min.mjs');
+if (fs.existsSync(pdfWorkerSrc)) {
+  fs.mkdirSync(path.join(DIST, 'pdfjs'), { recursive: true });
+  fs.copyFileSync(pdfWorkerSrc, path.join(DIST, 'pdfjs/pdf.worker.min.mjs'));
+} else {
+  console.warn('WARNING: pdf.worker.min.mjs not found in node_modules/pdfjs-dist/build/');
+}
 
 console.log('Build complete: dist/');

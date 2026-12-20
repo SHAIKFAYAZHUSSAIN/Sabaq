@@ -1,0 +1,319 @@
+.reader-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background: var(--r-bg);
+  color: var(--r-fg);
+}
+
+.reader-shell[data-reader-theme="light"] {
+  --r-bg: #f1efe9;
+  --r-surface: #fffdf7;
+  --r-toolbar: #fffdf7;
+  --r-fg: #252820;
+  --r-muted: #5b6055;
+  --r-border: #e2dccf;
+  --r-accent: #234736;
+  --r-gold: #c6a15b;
+  --r-wordmark: #234736;
+  --r-alt: #f1ecdf;
+}
+
+.reader-shell[data-reader-theme="sepia"] {
+  --r-bg: #ece4d2;
+  --r-surface: #f8f5ec;
+  --r-toolbar: #f4efe2;
+  --r-fg: #2e261b;
+  --r-muted: #6c5b47;
+  --r-border: #d9cfb8;
+  --r-accent: #234736;
+  --r-gold: #b89146;
+  --r-wordmark: #234736;
+  --r-alt: #eae1cd;
+}
+
+.reader-shell[data-reader-theme="dark"] {
+  --r-bg: #101a15;
+  --r-surface: #192a24;
+  --r-toolbar: #15241e;
+  --r-fg: #f8f5ec;
+  --r-muted: #c6cec7;
+  --r-border: #30483d;
+  --r-accent: #2f5e48;
+  --r-gold: #d1b37b;
+  --r-wordmark: #f8f5ec;
+  --r-alt: #21362e;
+}
+
+/* Toolbar */
+.r-toolbar {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  background: var(--r-toolbar);
+  border-bottom: 1px solid var(--r-border);
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+.r-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.r-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 6px;
+}
+
+.r-brand img {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--r-border);
+}
+
+.r-brand .sabaq-wordmark {
+  color: var(--r-wordmark);
+  font-size: 19px;
+  line-height: 1.85;
+  margin-top: -3px;
+}
+
+.r-reader-label {
+  font-family: var(--sabaq-font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--r-fg);
+}
+
+.r-doc-title {
+  font-size: 13px;
+  color: var(--r-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+  margin-left: 4px;
+}
+
+.r-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--r-border);
+  background: var(--r-surface);
+  color: var(--r-fg);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.r-btn:hover { background: var(--r-alt); border-color: var(--r-gold); }
+.r-btn.active, .r-btn.primary { background: var(--r-accent); color: #f8f5ec; border-color: var(--r-accent); }
+.r-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.r-page-input {
+  width: 48px;
+  height: 32px;
+  text-align: center;
+  border-radius: 7px;
+  border: 1px solid var(--r-border);
+  background: var(--r-surface);
+  color: var(--r-fg);
+  font-size: 12.5px;
+}
+
+.r-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Sidebar */
+.r-sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  background: var(--r-surface);
+  border-right: 1px solid var(--r-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.r-side-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--r-border);
+}
+
+.r-side-tab {
+  border: none;
+  background: transparent;
+  padding: 9px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--r-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.r-side-tab.active {
+  color: var(--r-fg);
+  border-bottom-color: var(--r-gold);
+}
+
+.r-side-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.r-side-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--r-border);
+  background: var(--r-bg);
+  color: var(--r-fg);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.r-side-item:hover { border-color: var(--r-gold); }
+
+/* Main Document Area — safe horizontal scrolling when zoomed past viewport */
+.r-viewport {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 24px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.r-page-wrap {
+  position: relative;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(23, 56, 43, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.r-page-wrap canvas {
+  display: block;
+}
+
+/* Text layer styles live in pdfTextLayer.css (official pdfjs-dist@6.5.438 rules) */
+
+.r-scanned-note {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(255, 253, 247, 0.96);
+  color: #252820;
+  border: 1px solid #c6a15b;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  z-index: 5;
+}
+
+/* Empty & Drop Zone */
+.r-empty {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 24px;
+  text-align: center;
+}
+
+.r-dropzone {
+  max-width: 540px;
+  width: 100%;
+  background: var(--r-surface);
+  border: 2px dashed var(--r-border);
+  border-radius: 18px;
+  padding: 44px 32px;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.r-dropzone.dragging {
+  border-color: var(--r-gold);
+  background: var(--r-alt);
+}
+
+/* Floating Icon & Card (Top-level portal, never clipped) */
+.r-float-icon {
+  position: fixed;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1.5px solid #f8f5ec;
+  background: #234736;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  z-index: 900;
+  box-shadow: 0 8px 22px rgba(23, 56, 43, 0.34);
+}
+.r-float-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.r-exp-card {
+  position: fixed;
+  width: 356px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  background: var(--r-surface);
+  color: var(--r-fg);
+  border: 1px solid var(--r-border);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 18px 44px rgba(23, 56, 43, 0.24);
+  z-index: 950;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.r-progress-bar {
+  height: 3px;
+  background: var(--r-border);
+  width: 100%;
+  flex-shrink: 0;
+}
+.r-progress-fill {
+  height: 100%;
+  background: var(--r-gold);
+  transition: width 180ms ease;
+}
+
+@media (max-width: 960px) {
+  .r-doc-title { display: none; }
+  .r-sidebar { position: absolute; left: 0; top: 0; bottom: 0; z-index: 25; box-shadow: 8px 0 24px rgba(0, 0, 0, 0.14); }
+}
