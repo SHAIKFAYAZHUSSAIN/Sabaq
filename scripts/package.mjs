@@ -13,8 +13,8 @@ if (!fs.existsSync(path.join(DIST, 'manifest.json'))) {
 
 fs.mkdirSync(RELEASE, { recursive: true });
 
-const extZip = path.join(RELEASE, 'Sabaq-V3.zip');
-const srcZip = path.join(RELEASE, 'Sabaq-V3-Source.zip');
+const extZip = path.join(RELEASE, 'Sabaq.zip');
+const srcZip = path.join(RELEASE, 'Sabaq-Source.zip');
 if (fs.existsSync(extZip)) fs.unlinkSync(extZip);
 if (fs.existsSync(srcZip)) fs.unlinkSync(srcZip);
 
