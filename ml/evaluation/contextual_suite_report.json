@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-12-20T10:51:23.918Z",
+  "totalCases": 112,
+  "coldInitMs": 11.88,
+  "warmMedianMs": 7.13,
+  "warmP95Ms": 34.22,
+  "wsd": {
+    "hit": 46,
+    "total": 68,
+    "accuracy": 0.6765,
+    "posAccuracy": 0.8824
+  },
+  "phrases": {
+    "hit": 31,
+    "total": 31,
+    "accuracy": 1
+  },
+  "literalCounterexamples": {
+    "hit": 5,
+    "total": 5,
+    "accuracy": 1
+  },
+  "edgeCases": {
+    "hit": 7,
+    "total": 8,
+    "accuracy": 0.875
+  },
+  "overall": {
+    "hit": 89,
+    "total": 112,
+    "accuracy": 0.7946
+  },
+  "misses": [
+    "[WSD] \"run\" in \"He runs every morning in the park for exercise.\" -> got (verb) \"Have a particular form.\"",
+    "[WSD] \"run\" in \"He runs a large software company in Berlin.\" -> got (verb) \"Have a particular form.\"",
+    "[WSD] \"run\" in \"The river runs through the center of the city.\" -> got (noun) \"A score in baseball made by a runner touching all four bases safely.\"",
+    "[WSD] \"run\" in \"The computer program runs successfully on Linux.\" -> got (noun) \"A score in baseball made by a runner touching all four bases safely.\"",
+    "[WSD] \"light\" in \"Please turn off the light before going to sleep.\" -> got (adjective) \"Of comparatively little physical weight or density.\"",
+    "[WSD] \"light\" in \"The cardboard box is light enough to carry easily.\" -> got (adjective) \"Easily assimilated in the alimentary canal.\"",
+    "[WSD] \"charge\" in \"The lawyer will charge a fee for the consultation.\" -> got (verb) \"To make a rush at or sudden attack upon, as in battle.\"",
+    "[WSD] \"charge\" in \"The police filed a formal criminal charge against him.\" -> got (verb) \"File a formal charge against.\"",
+    "[WSD] \"bat\" in \"A bat flew out of the dark cave at dusk.\" -> got (noun) \"(baseball) a turn trying to get a hit.\"",
+    "[WSD] \"right\" in \"Turn right at the next traffic light.\" -> got (noun) \"A turn toward the side of the body that is on the south when the person is facing east.\"",
+    "[WSD] \"capital\" in \"Paris is the capital of France.\" -> got (noun) \"Assets available for use in the production of further assets.\"",
+    "[WSD] \"capital\" in \"The startup raised enough capital to expand globally.\" -> got (adjective) \"First-rate.\"",
+    "[WSD] \"fine\" in \"She drew the sketch with a very fine pen.\" -> got (adjective) \"Being satisfactory or in satisfactory condition.\"",
+    "[WSD] \"address\" in \"Please write your home address on the envelope.\" -> got (verb) \"Put an address on (an envelope).\"",
+    "[WSD] \"scale\" in \"A shiny silver scale fell from the fish.\" -> got (noun) \"An ordered reference standard.\"",
+    "[WSD] \"object\" in \"Several neighbors strongly object to the new highway.\" -> got (noun) \"A tangible and visible entity.\"",
+    "[WSD] \"pitch\" in \"The players ran onto the wet green football pitch.\" -> got (noun) \"The act of throwing a baseball or softball by the pitcher towards home plate, which initiates play by giving the batter a chance to hit it.\"",
+    "[WSD] \"watch\" in \"He glanced at his silver wrist watch to check the time.\" -> got (noun) \"A period of time (4 or 2 hours) during which some of a ship's crew are on duty.\"",
+    "[WSD] \"plant\" in \"Remember to water the green plant near the window.\" -> got (noun) \"Buildings for carrying on industrial labor.\"",
+    "[WSD] \"case\" in \"She packed her violin inside a protective case.\" -> got (noun) \"An occurrence of something.\"",
+    "[WSD] \"point\" in \"The sharp point of the pencil snapped in half.\" -> got (noun) \"A geometric element that has position but no extension.\"",
+    "[WSD] \"point\" in \"She made a very strong point during the debate.\" -> got (noun) \"A geometric element that has position but no extension.\"",
+    "[EDGE] \"reluctantly\" -> \"With reluctance.\""
+  ]
+}

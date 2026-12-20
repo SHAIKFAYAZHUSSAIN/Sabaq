@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sabaq — Every word, in your words.</title>
+    <meta
+      name="description"
+      content="Sabaq is a free, privacy-first, offline-capable Chrome contextual reading companion powered by local RAG over Open English WordNet 2026."
+    />
+    <link rel="icon" type="image/png" href="./sabaq-128.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --green: #234736;
+        --green-deep: #17382b;
+        --cream: #f8f5ec;
+        --ivory: #fffdf7;
+        --surface-alt: #f1ecdf;
+        --brown: #795548;
+        --gold: #c6a15b;
+        --text: #252820;
+        --muted: #5b6055;
+        --border: #e2dccf;
+        --shadow: 0 14px 36px rgba(23, 56, 43, 0.1), 0 2px 8px rgba(23, 56, 43, 0.05);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--cream);
+        color: var(--text);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3, .serif {
+        font-family: "Lora", Georgia, "Cambria", "Times New Roman", serif;
+      }
+
+      a { color: var(--green); }
+
+      .container {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Header */
+      header {
+        border-bottom: 1px solid var(--border);
+        background: rgba(248, 245, 236, 0.92);
+        backdrop-filter: blur(8px);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        text-decoration: none;
+        color: var(--green-deep);
+      }
+      .brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+      }
+      .brand-name {
+        font-family: "Lora", Georgia, serif;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        font-size: 14px;
+      }
+      .nav-links a {
+        text-decoration: none;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .nav-links a:hover { color: var(--green-deep); }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 22px;
+        border-radius: 10px;
+        font-size: 14.5px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        background: var(--ivory);
+        color: var(--text);
+        cursor: pointer;
+        transition: all 160ms ease;
+      }
+      .btn:hover {
+        background: var(--surface-alt);
+        border-color: var(--gold);
+        transform: translateY(-1px);
+      }
+      .btn-primary {
+        background: var(--green);
+        color: #f8f5ec;
+        border-color: var(--green-deep);
+        box-shadow: 0 6px 18px rgba(23, 56, 43, 0.22);
+      }
+      .btn-primary:hover {
+        background: var(--green-deep);
+        border-color: var(--gold);
+      }
+      .btn-sm {
+        padding: 8px 14px;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+
+      /* Hero */
+      .hero {
+        padding: 76px 0 60px;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 48px;
+        align-items: center;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--brown);
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 18px;
+      }
+      .hero h1 {
+        font-size: clamp(36px, 5vw, 52px);
+        line-height: 1.12;
+        margin: 0 0 18px;
+        color: var(--green-deep);
+        letter-spacing: -0.02em;
+      }
+      .hero p.lead {
+        font-size: 17px;
+        color: var(--muted);
+        margin: 0 0 28px;
+        max-width: 520px;
+      }
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .hero-meta {
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      /* Preview Card */
+      .preview-card {
+        background: var(--ivory);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+      .preview-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .preview-brand {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--green);
+      }
+      .preview-brand img {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+      }
+      .preview-badge {
+        font-size: 11px;
+        color: var(--green);
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-weight: 600;
+      }
+      .preview-word {
+        font-family: "Lora", Georgia, serif;
+        font-size: 24px;
+        font-weight: 600;
+        margin: 0 0 6px;
+        color: var(--text);
+      }
+      .preview-word span {
+        font-family: "Inter", sans-serif;
+        font-size: 12.5px;
+        font-style: italic;
+        font-weight: 400;
+        color: var(--muted);
+        margin-left: 6px;
+      }
+      .preview-meaning {
+        font-size: 15px;
+        margin: 0 0 12px;
+      }
+      .preview-simp {
+        background: var(--surface-alt);
+        border-left: 3px solid var(--gold);
+        border-radius: 0 8px 8px 0;
+        padding: 10px 12px;
+        font-size: 13.5px;
+        margin-bottom: 14px;
+      }
+      .preview-simp strong {
+        display: block;
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
+      .preview-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tag {
+        font-size: 11.5px;
+        background: var(--cream);
+        border: 1px solid var(--border);
+        padding: 3px 9px;
+        border-radius: 999px;
+        color: var(--muted);
+      }
+
+      /* Sections */
+      section { padding: 56px 0; }
+      .section-title {
+        font-size: 30px;
+        color: var(--green-deep);
+        margin: 0 0 10px;
+        letter-spacing: -0.015em;
+      }
+      .section-sub {
+        color: var(--muted);
+        margin: 0 0 32px;
+        max-width: 600px;
+      }
+
+      /* Metrics strip */
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        padding: 28px 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+      .metric {
+        background: var(--ivory);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 16px;
+      }
+      .metric-val {
+        font-family: "Lora", Georgia, serif;
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--green);
+        line-height: 1.1;
+        margin-bottom: 4px;
+      }
+      .metric-lbl {
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      /* Feature Grid */
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .card {
+        background: var(--ivory);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        color: var(--green-deep);
+      }
+      .card p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      /* Steps */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+      .step {
+        display: flex;
+        gap: 14px;
+        background: var(--ivory);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+      }
+      .step-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: var(--green);
+        color: #f8f5ec;
+        font-weight: 700;
+        font-size: 13.5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .step h3 { margin: 0 0 4px; font-size: 16.5px; color: var(--green-deep); }
+      .step p { margin: 0; font-size: 13.5px; color: var(--muted); }
+      code {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        padding: 1px 6px;
+        border-radius: 5px;
+        font-size: 12.5px;
+        color: var(--green-deep);
+      }
+
+      /* Download Band */
+      .download-band {
+        background: var(--green-deep);
+        color: #f8f5ec;
+        border-radius: 18px;
+        padding: 40px 36px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-top: 12px;
+      }
+      .download-band h2 {
+        margin: 0 0 8px;
+        font-size: 28px;
+        color: #f8f5ec;
+      }
+      .download-band p {
+        margin: 0;
+        color: #c6cec7;
+        font-size: 14.5px;
+        max-width: 520px;
+      }
+      .download-band .btn-gold {
+        background: var(--gold);
+        color: var(--green-deep);
+        border-color: var(--gold);
+      }
+      .download-band .btn-gold:hover {
+        background: #d4b472;
+        border-color: #d4b472;
+      }
+      .download-band .btn-outline {
+        background: transparent;
+        color: #f8f5ec;
+        border-color: rgba(248, 245, 236, 0.35);
+      }
+      .download-band .btn-outline:hover {
+        background: rgba(248, 245, 236, 0.1);
+        border-color: var(--gold);
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 28px 0 42px;
+        margin-top: 32px;
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      @media (max-width: 820px) {
+        .hero { grid-template-columns: 1fr; padding-top: 44px; }
+        .metrics { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: 1fr; }
+        .steps { grid-template-columns: 1fr; }
+        .nav-links { gap: 14px; font-size: 13px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container nav">
+        <a href="#" class="brand">
+          <img src="./sabaq-128.png" alt="Sabaq logo" />
+          <span class="brand-name">Sabaq</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#install">How to Install</a>
+          <a href="https://github.com/SHAIKFAYAZHUSSAIN/Sabaq" target="_blank" rel="noopener">GitHub</a>
+          <a href="./downloads/Sabaq-V3.zip" download class="btn btn-primary btn-sm">Download ZIP</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Hero -->
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Offline-First &middot; Local RAG &middot; Free Forever</div>
+          <h1>Every word, in your words.</h1>
+          <p class="lead">
+            Sabaq is a quiet, privacy-first Chrome reading companion that explains unfamiliar words,
+            phrases, and idioms right inside their original sentence—without accounts, API keys, or
+            sending a single word off your device.
+          </p>
+          <div class="hero-actions">
+            <a href="./downloads/Sabaq-V3.zip" download class="btn btn-primary">
+              Download Sabaq v3.0 (.zip)
+            </a>
+            <a
+              href="https://github.com/SHAIKFAYAZHUSSAIN/Sabaq"
+              target="_blank"
+              rel="noopener"
+              class="btn"
+            >
+              View GitHub Repository
+            </a>
+          </div>
+          <div class="hero-meta">
+            ~10.6 MB self-contained extension &middot; Open English WordNet 2026 &middot; Zero external requests
+          </div>
+        </div>
+
+        <div class="preview-card" aria-label="Example Sabaq explanation card">
+          <div class="preview-top">
+            <div class="preview-brand">
+              <img src="./sabaq-128.png" alt="Sabaq" />
+              Sabaq
+            </div>
+            <span class="preview-badge">100% Local RAG</span>
+          </div>
+          <div class="preview-word">apprehension <span>noun</span></div>
+          <p class="preview-meaning">Fearful expectation or anticipation.</p>
+          <div class="preview-simp">
+            <strong>Simpler way to read it</strong>
+            Despite his dread, he stepped onto the stage to deliver his lecture.
+          </div>
+          <div class="preview-tags">
+            <span class="tag">Read simply</span>
+            <span class="tag">Listen locally</span>
+            <span class="tag">Save word</span>
+            <span class="tag">Make it simpler</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Real Measured Metrics -->
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-val">127,679</div>
+          <div class="metric-lbl">Unique lemmas bundled offline (OEWN 2026)</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">79.5%</div>
+          <div class="metric-lbl">Overall contextual suite accuracy (with local RAG)</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">100%</div>
+          <div class="metric-lbl">Phrase, idiom &amp; literal counterexample accuracy</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">7.2 ms</div>
+          <div class="metric-lbl">Warm median lookup latency &middot; 0 external calls</div>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <section id="features">
+        <h2 class="section-title">Designed for uninterrupted reading</h2>
+        <p class="section-sub">
+          Traditional dictionaries break your focus with multiple meanings, hard definitions, and new tabs.
+          Sabaq keeps you right inside the page you are reading.
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Local Offline RAG</h3>
+            <p>
+              Retrieves grounded glosses, synonyms, and hypernyms for surrounding context words directly from
+              the bundled Open English WordNet dictionary—boosting WSD accuracy from 39.7% to 67.7% offline.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Phrases &amp; Idioms</h3>
+            <p>
+              Recognizes continuous and separable phrasal verbs like <em>give up</em> and <em>turned the offer down</em>,
+              while distinguishing figurative idioms from literal sentences.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Zero Surveillance</h3>
+            <p>
+              No OpenAI, Gemini, or Claude API keys. No login, no ads, no analytics, and no browsing history
+              collection. Your vocabulary profile stays inside your own browser.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Read Simply Overlay</h3>
+            <p>
+              Temporarily replace an unfamiliar word inline with a simpler synonym using a subtle dashed
+              forest-green underline—and restore the original text with a single click.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Adaptive Vocabulary</h3>
+            <p>
+              Learns which words you find difficult so Sabaq avoids explaining unfamiliar words using other
+              unfamiliar words. Export anytime as formula-safe CSV or validated JSON.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Reading Room Design</h3>
+            <p>
+              Isolated in a Shadow DOM so website styles never clash. Supports Light, Dark, and System themes,
+              local device pronunciation, and keyboard lookup (<code>Alt+S</code>).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Installation Instructions -->
+      <section id="install">
+        <h2 class="section-title">How to download &amp; install</h2>
+        <p class="section-sub">
+          Sabaq runs completely locally inside Google Chrome or Microsoft Edge. No Python, Node.js, or servers needed.
+        </p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Download the ZIP</h3>
+              <p>
+                Click <a href="./downloads/Sabaq-V3.zip" download>Download Sabaq-V3.zip</a> (~10.6 MB).
+                You can also clone or inspect the full source code on
+                <a href="https://github.com/SHAIKFAYAZHUSSAIN/Sabaq" target="_blank" rel="noopener">GitHub</a>.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Extract the archive</h3>
+              <p>
+                Right-click <code>Sabaq-V3.zip</code> and extract it to a permanent folder on your computer
+                (the folder should contain <code>manifest.json</code>).
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Open Extensions</h3>
+              <p>
+                Go to <code>chrome://extensions</code> in Chrome (or <code>edge://extensions</code> in Edge)
+                and enable <strong>Developer mode</strong> in the top-right corner.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div>
+              <h3>Load unpacked &amp; read</h3>
+              <p>
+                Click <strong>Load unpacked</strong>, select the extracted folder, pin Sabaq if you like,
+                select any word on a webpage, and click the green <strong>س</strong> icon.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Download Callout -->
+      <div class="download-band">
+        <div>
+          <h2>Start reading with Sabaq today</h2>
+          <p>
+            Understanding what you read should be free. Download the latest offline-capable build or
+            explore the open-source codebase and evaluation reports on GitHub.
+          </p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <a href="./downloads/Sabaq-V3.zip" download class="btn btn-gold">Download Sabaq-V3.zip</a>
+          <a
+            href="https://github.com/SHAIKFAYAZHUSSAIN/Sabaq"
+            target="_blank"
+            rel="noopener"
+            class="btn btn-outline"
+          >
+            GitHub Repo
+          </a>
+        </div>
+      </div>
+
+      <footer>
+        <div><strong>Sabaq</strong> &mdash; Every word, in your words. Built with Open English WordNet 2026 (CC BY 4.0).</div>
+        <div>
+          <a href="https://github.com/SHAIKFAYAZHUSSAIN/Sabaq" target="_blank" rel="noopener">Source on GitHub</a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

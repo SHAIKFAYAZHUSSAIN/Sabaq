@@ -1,0 +1,70 @@
+{
+  "version": "sabaq-wsd-ranker-v1.0",
+  "featureNames": [
+    "pos_exact_match",
+    "pos_prob",
+    "gloss_overlap",
+    "example_overlap",
+    "synonym_overlap",
+    "hypernym_overlap",
+    "neighbor_overlap",
+    "local_window_overlap",
+    "idf_cosine",
+    "sense_prior",
+    "is_rank_0",
+    "gloss_len_norm"
+  ],
+  "weights": [
+    -0.227704,
+    0.827532,
+    0.163969,
+    -0.213917,
+    0.570148,
+    -0.042819,
+    0.0,
+    0.016151,
+    0.293336,
+    0.59742,
+    -0.20417,
+    -0.198193
+  ],
+  "bias": -0.374081,
+  "means": [
+    0.607149,
+    0.576697,
+    0.009448,
+    0.024025,
+    0.021853,
+    0.002186,
+    0.0,
+    0.04567,
+    0.022285,
+    0.50239,
+    0.2167,
+    0.20662
+  ],
+  "stds": [
+    0.488384,
+    0.288298,
+    0.062944,
+    0.107312,
+    0.102804,
+    0.028019,
+    1.0,
+    0.14609,
+    0.072306,
+    0.298764,
+    0.411997,
+    0.114492
+  ],
+  "trainedOn": "Open English WordNet 2026 polysemous examples (2264 train groups, disjoint lemma split)",
+  "regularizationC": 0.05,
+  "metrics": {
+    "mfs_top1": 0.1719,
+    "lesk_top1": 0.3753,
+    "cosine_top1": 0.3899,
+    "hybrid_top1": 0.4319,
+    "hybrid_top3": 0.7149,
+    "test_groups": 477
+  }
+}

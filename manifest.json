@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "Sabaq — Contextual Reading Companion",
+  "short_name": "Sabaq",
+  "version": "3.0.0",
+  "description": "Every word, in your words. Offline-first, privacy-first contextual dictionary and reading companion that preserves reading continuity.",
+  "icons": {
+    "16": "assets/icons/sabaq-16.png",
+    "32": "assets/icons/sabaq-32.png",
+    "48": "assets/icons/sabaq-48.png",
+    "128": "assets/icons/sabaq-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Sabaq — Every word, in your words",
+    "default_icon": {
+      "16": "assets/icons/sabaq-16.png",
+      "32": "assets/icons/sabaq-32.png",
+      "48": "assets/icons/sabaq-48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "options_page": "settings.html",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "commands": {
+    "sabaq-lookup": {
+      "suggested_key": {
+        "default": "Alt+S"
+      },
+      "description": "Explain selected text with Sabaq"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/icons/sabaq-32.png",
+        "assets/icons/sabaq-48.png",
+        "assets/icons/sabaq-128.png"
+      ],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "minimum_chrome_version": "116"
+}

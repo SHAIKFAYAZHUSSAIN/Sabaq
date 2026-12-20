@@ -1,0 +1,47 @@
+{
+  "seed": 42,
+  "split": {
+    "train_groups": 2264,
+    "val_groups": 459,
+    "test_groups": 477,
+    "train_lemmas": 1194,
+    "val_lemmas": 256,
+    "test_lemmas": 257
+  },
+  "baselines_and_model": {
+    "most_frequent_sense": {
+      "n_groups": 477,
+      "top1_accuracy": 0.1719,
+      "top3_recall": 0.5577
+    },
+    "lexical_overlap_lesk": {
+      "n_groups": 477,
+      "top1_accuracy": 0.3753,
+      "top3_recall": 0.6771
+    },
+    "idf_cosine": {
+      "n_groups": 477,
+      "top1_accuracy": 0.3899,
+      "top3_recall": 0.6834
+    },
+    "sabaq_trained_ranker": {
+      "n_groups": 477,
+      "top1_accuracy": 0.4319,
+      "top3_recall": 0.7149
+    }
+  },
+  "weights": {
+    "pos_exact_match": -0.227704,
+    "pos_prob": 0.827532,
+    "gloss_overlap": 0.163969,
+    "example_overlap": -0.213917,
+    "synonym_overlap": 0.570148,
+    "hypernym_overlap": -0.042819,
+    "neighbor_overlap": 0.0,
+    "local_window_overlap": 0.016151,
+    "idf_cosine": 0.293336,
+    "sense_prior": 0.59742,
+    "is_rank_0": -0.20417,
+    "gloss_len_norm": -0.198193
+  }
+}

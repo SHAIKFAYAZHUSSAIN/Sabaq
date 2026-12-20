@@ -1,0 +1,17 @@
+{
+  "dictionaryVersion": "oewn-2026.1",
+  "source": "Open English WordNet 2026 Edition",
+  "sourceUrl": "https://github.com/globalwordnet/english-wordnet",
+  "license": "CC BY 4.0 + Princeton WordNet License",
+  "uniqueLemmas": 127679,
+  "totalSenses": 183567,
+  "totalSynsets": 107535,
+  "shards": 27,
+  "curatedPhrasesAndIdioms": 34,
+  "oewnMultiwordExpressions": 51484,
+  "frequencyWords": 40000,
+  "uncompressedSizeBytes": 34295534,
+  "gzippedSizeBytes": 9834602,
+  "uncompressedSizeMB": 32.71,
+  "gzippedSizeMB": 9.38
+}

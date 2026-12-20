@@ -1,0 +1,36 @@
+# Sabaq Privacy Policy
+
+**Last updated:** December 20, 2026
+
+Sabaq is engineered so that **your reading stays yours**.
+
+## What Sabaq Does NOT Collect
+- Sabaq does **not** transmit selected text, sentences, URLs, or browsing history to any external server.
+- Sabaq does **not** require an account, email, sign-in, or API key.
+- Sabaq does **not** include analytics, tracking pixels, crash-reporting beacons, or advertisements.
+- Sabaq does **not** read password fields, editable inputs, hidden nodes, or unrelated background tabs.
+
+## Data Stored Locally on Your Device
+All data stays inside your browser's local storage (`chrome.storage.local` and `IndexedDB`):
+- **Preferences:** theme, icon size, explanation level, and paused website hostnames.
+- **Saved Vocabulary:** words/phrases you explicitly click **Save** on, plus optional notes and original sentences (can be disabled in Settings).
+- **Local Familiarity Profile:** optional lookup counts and "understood" markers so explanations avoid unfamiliar words (can be disabled or reset anytime).
+- **Lookup History:** optional list of recent lookups (can be disabled or cleared anytime).
+- **Temporary Cache:** bounded in-memory context-aware cache (never leaves memory, cleared on request or worker restart).
+
+## Browser Permissions Explained
+| Permission | Why It Is Needed |
+| :--- | :--- |
+| `storage` | Store settings, vocabulary library, and preferences locally on your device. |
+| `activeTab` | Read the current site hostname only when you open the popup to pause/resume Sabaq on that site. |
+| Content script (`http://*/*`, `https://*/*`) | Show the floating icon and extract the immediate sentence around text you explicitly select. Processing happens entirely locally. |
+
+## Pronunciation
+Pronunciation uses your browser's built-in `speechSynthesis` API and prefers **local device English voices** (`voice.localService === true`).
+
+## Deleting Your Data
+Open **Settings & Privacy** in Sabaq to:
+- Clear temporary cache
+- Clear lookup history
+- Reset personalization profile
+- Delete all locally stored data with one click
