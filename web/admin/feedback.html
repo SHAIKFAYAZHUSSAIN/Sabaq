@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>سبق — Feedback Admin</title>
+    <link rel="icon" type="image/png" href="../sabaq-128.png" />
+    <script src="../config.js"></script>
+    <style>
+      @font-face {
+        font-family: "Noto Nastaliq Urdu";
+        src: url("../fonts/NotoNastaliqUrdu-Regular.ttf") format("truetype");
+        font-weight: 400 700;
+        font-display: swap;
+      }
+      :root {
+        --green: #234736;
+        --green-deep: #17382b;
+        --cream: #f8f5ec;
+        --ivory: #fffdf7;
+        --alt: #f1ecdf;
+        --gold: #c6a15b;
+        --text: #252820;
+        --muted: #5b6055;
+        --border: #e2dccf;
+        --danger: #a63232;
+      }
+      [data-theme="dark"] {
+        --green: #2f5e48;
+        --green-deep: #1c3a2d;
+        --cream: #101a15;
+        --ivory: #192a24;
+        --alt: #21362e;
+        --gold: #d1b37b;
+        --text: #f8f5ec;
+        --muted: #c6cec7;
+        --border: #30483d;
+        --danger: #f29d9d;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--cream);
+        color: var(--text);
+        line-height: 1.5;
+      }
+      .urdu {
+        font-family: "Noto Nastaliq Urdu", serif;
+        direction: rtl;
+        unicode-bidi: isolate;
+        letter-spacing: 0 !important;
+        line-height: 1.9;
+      }
+      .serif { font-family: "Lora", Georgia, serif; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+      .card {
+        background: var(--ivory);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--ivory);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .btn:hover { background: var(--alt); border-color: var(--gold); }
+      .btn-primary { background: var(--green); color: #f8f5ec; border-color: var(--green-deep); }
+      .btn-danger { color: var(--danger); }
+      .input {
+        padding: 8px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--cream);
+        color: var(--text);
+        font-size: 13.5px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .kpi-val { font-family: "Lora", Georgia, serif; font-size: 26px; font-weight: 700; color: var(--text); }
+      .kpi-lbl { font-size: 11.5px; color: var(--muted); }
+      .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+      .tab {
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--ivory);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tab.active { background: var(--green); color: #f8f5ec; border-color: var(--green); }
+      .bar-row { display: grid; grid-template-columns: 44px 1fr 38px; gap: 10px; align-items: center; font-size: 12.5px; margin: 5px 0; }
+      .bar-track { height: 9px; border-radius: 99px; background: var(--alt); overflow: hidden; }
+      .bar-fill { height: 100%; background: var(--gold); border-radius: 99px; }
+      .fb-item { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+      .fb-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
+      .fb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      .stars { color: var(--gold); font-size: 15px; letter-spacing: 1px; }
+      .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; background: var(--alt); border: 1px solid var(--border); color: var(--text); }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="../sabaq-128.png" alt="Logo" style="width:36px;height:36px;border-radius:9px;" />
+          <span class="urdu" lang="ur" dir="rtl" style="font-size:24px;">سبق</span>
+          <span class="serif" style="font-size:20px;font-weight:600;">Feedback Admin</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn" id="themeBtn">Dark</button>
+          <button class="btn hidden" id="exportBtn">Export CSV</button>
+          <button class="btn hidden" id="logoutBtn">Sign out</button>
+        </div>
+      </header>
+
+      <div id="notConfigured" class="card hidden">
+        <h2 class="serif" style="margin:0 0 6px;">Supabase is not configured yet</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px;">
+          Add your Project URL and public <code>anon</code> key to <code>web/config.js</code> and run
+          <code>supabase/schema.sql</code> in the Supabase SQL Editor. See <code>docs/SUPABASE_SETUP.md</code>.
+        </p>
+      </div>
+
+      <div id="loginView" class="card hidden" style="max-width:420px;margin:48px auto;">
+        <h2 class="serif" style="margin:0 0 8px;">Administrator Sign In</h2>
+        <p style="margin:0 0 16px;font-size:13.5px;color:var(--muted);">Authorized Supabase admin account required.</p>
+        <form id="loginForm" style="display:flex;flex-direction:column;gap:10px;">
+          <input class="input" type="email" id="adminEmail" placeholder="Admin email" required />
+          <input class="input" type="password" id="adminPass" placeholder="Password" required />
+          <div id="loginErr" style="color:var(--danger);font-size:12.5px;"></div>
+          <button class="btn btn-primary" type="submit" style="justify-content:center;padding:10px;">Sign in</button>
+        </form>
+      </div>
+
+      <div id="dashView" class="hidden">
+        <div class="kpi-grid" id="kpis"></div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="serif" style="font-size:16px;font-weight:600;margin-bottom:8px;">Rating Distribution</div>
+          <div id="distChart"></div>
+        </div>
+
+        <div class="tabs" id="tabBar">
+          <button class="tab active" data-tab="all">ALL FEEDBACK</button>
+          <button class="tab" data-tab="positive">POSITIVE FEEDBACK</button>
+          <button class="tab" data-tab="improve">NEEDS IMPROVEMENT</button>
+          <button class="tab" data-tab="pending">PENDING APPROVAL</button>
+          <button class="tab" data-tab="published">PUBLISHED REVIEWS</button>
+          <button class="tab" data-tab="resolved">RESOLVED</button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <input class="input" id="searchBox" placeholder="Search feedback, name, email…" style="flex:1;min-width:200px;" />
+          <select class="input" id="starFilter">
+            <option value="">All ratings</option>
+            <option value="5">5 stars</option>
+            <option value="4">4 stars</option>
+            <option value="3">3 stars</option>
+            <option value="2">2 stars</option>
+            <option value="1">1 star</option>
+          </select>
+          <select class="input" id="sortOrder">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </div>
+
+        <div id="list"></div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var SUPA_URL = (window.SABAQ_SUPABASE_URL || "").replace(/\/$/, "");
+        var SUPA_KEY = window.SABAQ_SUPABASE_ANON_KEY || "";
+        var token = null;
+        var allRows = [];
+        var activeTab = "all";
+
+        var root = document.documentElement;
+        var savedTheme = localStorage.getItem("sabaq_theme") || "light";
+        root.setAttribute("data-theme", savedTheme);
+        document.getElementById("themeBtn").textContent = savedTheme === "dark" ? "Light" : "Dark";
+        document.getElementById("themeBtn").addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          localStorage.setItem("sabaq_theme", next);
+          this.textContent = next === "dark" ? "Light" : "Dark";
+        });
+
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        function csvCell(v) {
+          var s = String(v == null ? "" : v).replace(/\r?\n/g, " ");
+          if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+
+        if (!SUPA_URL || !SUPA_KEY) {
+          document.getElementById("notConfigured").classList.remove("hidden");
+          return;
+        }
+
+        document.getElementById("loginView").classList.remove("hidden");
+
+        document.getElementById("loginForm").addEventListener("submit", async function (e) {
+          e.preventDefault();
+          var errEl = document.getElementById("loginErr");
+          errEl.textContent = "";
+          try {
+            var r = await fetch(SUPA_URL + "/auth/v1/token?grant_type=password", {
+              method: "POST",
+              headers: { apikey: SUPA_KEY, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: document.getElementById("adminEmail").value.trim(),
+                password: document.getElementById("adminPass").value,
+              }),
+            });
+            var data = await r.json();
+            if (!r.ok || !data.access_token) {
+              errEl.textContent = data.error_description || data.msg || "Sign-in failed.";
+              return;
+            }
+            token = data.access_token;
+            document.getElementById("loginView").classList.add("hidden");
+            document.getElementById("dashView").classList.remove("hidden");
+            document.getElementById("exportBtn").classList.remove("hidden");
+            document.getElementById("logoutBtn").classList.remove("hidden");
+            await fetchRows();
+          } catch (ex) {
+            errEl.textContent = "Network error while signing in.";
+          }
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", function () {
+          token = null;
+          allRows = [];
+          document.getElementById("dashView").classList.add("hidden");
+          document.getElementById("exportBtn").classList.add("hidden");
+          document.getElementById("logoutBtn").classList.add("hidden");
+          document.getElementById("loginView").classList.remove("hidden");
+        });
+
+        async function fetchRows() {
+          var r = await fetch(SUPA_URL + "/rest/v1/feedback?select=*&order=created_at.desc", {
+            headers: { apikey: SUPA_KEY, Authorization: "Bearer " + token },
+          });
+          if (!r.ok) {
+            document.getElementById("list").innerHTML = '<div class="card">Unauthorized or failed to load feedback. Confirm this user is added to <code>public.admin_users</code>.</div>';
+            return;
+          }
+          allRows = await r.json();
+          renderStats();
+          renderList();
+        }
+
+        async function patchRow(id, patch) {
+          var r = await fetch(SUPA_URL + "/rest/v1/feedback?id=eq." + encodeURIComponent(id), {
+            method: "PATCH",
+            headers: {
+              apikey: SUPA_KEY,
+              Authorization: "Bearer " + token,
+              "Content-Type": "application/json",
+              Prefer: "return=representation",
+            },
+            body: JSON.stringify(patch),
+          });
+          if (r.ok) await fetchRows();
+        }
+
+        async function deleteRow(id) {
+          if (!confirm("Delete this feedback permanently?")) return;
+          var r = await fetch(SUPA_URL + "/rest/v1/feedback?id=eq." + encodeURIComponent(id), {
+            method: "DELETE",
+            headers: { apikey: SUPA_KEY, Authorization: "Bearer " + token },
+          });
+          if (r.ok) await fetchRows();
+        }
+
+        function renderStats() {
+          var total = allRows.length;
+          var counts = [0, 0, 0, 0, 0, 0];
+          var sum = 0, pending = 0, unresolved = 0;
+          allRows.forEach(function (row) {
+            counts[row.rating] = (counts[row.rating] || 0) + 1;
+            sum += row.rating;
+            if (row.rating >= 4 && row.publication_consent && !row.is_approved && (row.message || "").trim()) pending++;
+            if (row.rating <= 3 && row.status !== "resolved") unresolved++;
+          });
+          var avg = total ? (sum / total).toFixed(2) : "0.00";
+          var pos = total ? Math.round(((counts[4] + counts[5]) / total) * 100) : 0;
+          var neg = total ? Math.round(((counts[1] + counts[2] + counts[3]) / total) * 100) : 0;
+
+          var cards = [
+            ["Total Feedback", total],
+            ["Avg Rating", avg],
+            ["Positive (4–5★)", pos + "%"],
+            ["Needs Work (1–3★)", neg + "%"],
+            ["Pending Approval", pending],
+            ["Unresolved Complaints", unresolved],
+          ];
+          document.getElementById("kpis").innerHTML = cards.map(function (c) {
+            return '<div class="card"><div class="kpi-val">' + esc(c[1]) + '</div><div class="kpi-lbl">' + esc(c[0]) + "</div></div>";
+          }).join("");
+
+          var distHtml = "";
+          for (var s = 5; s >= 1; s--) {
+            var pct = total ? (counts[s] / total) * 100 : 0;
+            distHtml += '<div class="bar-row"><span>' + s + ' ★</span><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div><span>' + counts[s] + "</span></div>";
+          }
+          document.getElementById("distChart").innerHTML = distHtml;
+        }
+
+        function filteredRows() {
+          var q = document.getElementById("searchBox").value.trim().toLowerCase();
+          var star = document.getElementById("starFilter").value;
+          var sort = document.getElementById("sortOrder").value;
+          var rows = allRows.filter(function (row) {
+            if (activeTab === "positive" && row.rating < 4) return false;
+            if (activeTab === "improve" && row.rating > 3) return false;
+            if (activeTab === "pending" && !(row.rating >= 4 && row.publication_consent && !row.is_approved && (row.message || "").trim())) return false;
+            if (activeTab === "published" && !row.is_approved) return false;
+            if (activeTab === "resolved" && row.status !== "resolved") return false;
+            if (star && String(row.rating) !== star) return false;
+            if (q) {
+              var hay = ((row.message || "") + " " + (row.name || "") + " " + (row.email || "")).toLowerCase();
+              if (hay.indexOf(q) < 0) return false;
+            }
+            return true;
+          });
+          if (sort === "oldest") rows = rows.slice().reverse();
+          return rows;
+        }
+
+        function renderList() {
+          var rows = filteredRows();
+          var el = document.getElementById("list");
+          if (rows.length === 0) {
+            el.innerHTML = '<div class="card" style="color:var(--muted);text-align:center;">No matching feedback.</div>';
+            return;
+          }
+          el.innerHTML = rows.map(function (row) {
+            var stars = "★".repeat(row.rating) + "☆".repeat(5 - row.rating);
+            var canApprove = row.rating >= 4 && row.publication_consent && (row.message || "").trim().length > 0;
+            var dt = new Date(row.created_at).toLocaleString();
+            return (
+              '<div class="card fb-item">' +
+              '<div class="fb-meta">' +
+              '<span><span class="stars">' + stars + '</span> &nbsp;<strong>' + esc(row.name || "Anonymous") + "</strong>" +
+              (row.email ? " &lt;" + esc(row.email) + "&gt;" : "") + "</span>" +
+              '<span><span class="pill">' + esc(row.status) + "</span> " +
+              (row.is_approved ? '<span class="pill">published</span> ' : "") +
+              (row.publication_consent ? '<span class="pill">consent given</span> ' : "") +
+              esc(dt) + "</span></div>" +
+              '<div style="font-size:14.5px;">' + (row.message ? esc(row.message) : '<em style="color:var(--muted);">(Rating only — no written note)</em>') + "</div>" +
+              '<div class="fb-actions">' +
+              (canApprove && !row.is_approved ? '<button class="btn btn-primary" data-act="approve" data-id="' + esc(row.id) + '">Approve public</button>' : "") +
+              (row.is_approved ? '<button class="btn" data-act="unpublish" data-id="' + esc(row.id) + '">Unpublish</button>' : "") +
+              (row.status !== "reviewed" ? '<button class="btn" data-act="reviewed" data-id="' + esc(row.id) + '">Mark reviewed</button>' : "") +
+              (row.status !== "resolved" ? '<button class="btn" data-act="resolved" data-id="' + esc(row.id) + '">Mark resolved</button>' : "") +
+              '<button class="btn btn-danger" data-act="delete" data-id="' + esc(row.id) + '">Delete</button>' +
+              "</div></div>"
+            );
+          }).join("");
+
+          el.querySelectorAll("button[data-act]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var id = btn.getAttribute("data-id");
+              var act = btn.getAttribute("data-act");
+              if (act === "approve") patchRow(id, { is_approved: true, status: "reviewed" });
+              else if (act === "unpublish") patchRow(id, { is_approved: false });
+              else if (act === "reviewed") patchRow(id, { status: "reviewed" });
+              else if (act === "resolved") patchRow(id, { status: "resolved" });
+              else if (act === "delete") deleteRow(id);
+            });
+          });
+        }
+
+        document.getElementById("tabBar").addEventListener("click", function (e) {
+          var t = e.target.closest(".tab");
+          if (!t) return;
+          activeTab = t.getAttribute("data-tab");
+          document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("active"); });
+          t.classList.add("active");
+          renderList();
+        });
+        document.getElementById("searchBox").addEventListener("input", renderList);
+        document.getElementById("starFilter").addEventListener("change", renderList);
+        document.getElementById("sortOrder").addEventListener("change", renderList);
+
+        document.getElementById("exportBtn").addEventListener("click", function () {
+          var hdr = ["id", "rating", "message", "name", "email", "publication_consent", "is_approved", "status", "created_at"].join(",");
+          var lines = allRows.map(function (r) {
+            return [r.id, r.rating, r.message, r.name, r.email, r.publication_consent, r.is_approved, r.status, r.created_at].map(csvCell).join(",");
+          });
+          var blob = new Blob([[hdr].concat(lines).join("\r\n")], { type: "text/csv;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "sabaq-feedback.csv";
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -9,6 +9,7 @@
       content="Sabaq is a free, privacy-first, offline-capable Chrome contextual reading companion powered by local RAG over Open English WordNet 2026."
     />
     <link rel="icon" type="image/png" href="./sabaq-128.png" />
+    <script src="./config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -592,6 +593,385 @@
         transform: translateY(0);
       }
 
+      .reveal-item.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Featured Reviews Section */
+      .reviews-section {
+        padding: 76px 0 68px;
+        border-top: 1px solid var(--border);
+      }
+      .reviews-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 32px;
+      }
+      .reviews-header .section-sub {
+        margin-bottom: 0;
+      }
+      .reviews-summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--ivory);
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .reviews-summary strong {
+        font-family: "Lora", Georgia, serif;
+        font-size: 18px;
+        color: var(--heading);
+        line-height: 1;
+      }
+      .reviews-summary-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        color: var(--gold);
+      }
+      .reviews-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .review-card {
+        background: var(--ivory);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px 22px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+        position: relative;
+        transition: transform 200ms ease, border-color 200ms ease;
+      }
+      .review-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--gold);
+      }
+      .review-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .review-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .review-quote-mark {
+        font-family: "Lora", Georgia, serif;
+        font-size: 38px;
+        line-height: 0.7;
+        color: var(--gold);
+        opacity: 0.55;
+        user-select: none;
+      }
+      .review-text {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.7;
+        color: var(--text);
+        word-break: break-word;
+      }
+      .review-author {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+      .review-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        background: var(--green);
+        color: #f8f5ec;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Lora", Georgia, serif;
+        font-size: 15px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      .review-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--heading);
+        line-height: 1.25;
+      }
+      .review-date {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .reviews-empty {
+        background: var(--ivory);
+        border: 1px dashed var(--border);
+        border-radius: 16px;
+        padding: 46px 24px;
+        text-align: center;
+      }
+      .reviews-empty p {
+        margin: 0;
+        font-family: "Lora", Georgia, serif;
+        font-size: 19px;
+        line-height: 1.6;
+        color: var(--heading);
+      }
+      .reviews-empty .reviews-empty-sub {
+        margin-top: 8px;
+        font-family: "Inter", sans-serif;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .reviews-more-wrap {
+        margin-top: 26px;
+        text-align: center;
+      }
+      .reviews-disclaimer {
+        margin-top: 18px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* Submit Feedback Section */
+      .feedback-section {
+        padding: 76px 0 72px;
+        border-top: 1px solid var(--border);
+      }
+      .feedback-shell {
+        max-width: 640px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .feedback-shell .section-title {
+        font-size: clamp(26px, 4vw, 34px);
+      }
+      .feedback-shell .section-sub {
+        margin: 0 auto 28px;
+      }
+      .star-picker {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .star-btn {
+        appearance: none;
+        background: transparent;
+        border: none;
+        padding: 6px;
+        cursor: pointer;
+        border-radius: 10px;
+        color: var(--border);
+        transition: transform 160ms ease, color 160ms ease, background 160ms ease;
+        line-height: 0;
+      }
+      .star-btn svg {
+        width: 38px;
+        height: 38px;
+        display: block;
+      }
+      .star-btn:hover {
+        transform: scale(1.1);
+      }
+      .star-btn:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .star-btn.is-active,
+      .star-btn.is-hover {
+        color: var(--gold);
+      }
+      .star-label {
+        min-height: 24px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--brown);
+        margin-bottom: 12px;
+      }
+      .feedback-form-wrap {
+        display: none;
+        text-align: left;
+        margin-top: 18px;
+        background: var(--ivory);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 28px 26px;
+        box-shadow: var(--shadow);
+        animation: heroFade 320ms ease both;
+      }
+      .feedback-form-wrap.is-open {
+        display: block;
+      }
+      .feedback-prompt {
+        font-family: "Lora", Georgia, serif;
+        font-size: 21px;
+        font-weight: 600;
+        color: var(--heading);
+        margin: 0 0 6px;
+      }
+      .feedback-prompt-sub {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 0 0 20px;
+      }
+      .fb-field {
+        margin-bottom: 16px;
+      }
+      .fb-field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--heading);
+        margin-bottom: 6px;
+      }
+      .fb-field label .fb-opt {
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .fb-field textarea,
+      .fb-field input[type="text"],
+      .fb-field input[type="email"] {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--cream);
+        color: var(--text);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 14px;
+        line-height: 1.55;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+      .fb-field textarea:focus,
+      .fb-field input[type="text"]:focus,
+      .fb-field input[type="email"]:focus {
+        outline: none;
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.2);
+      }
+      .fb-field textarea {
+        min-height: 112px;
+        resize: vertical;
+      }
+      .fb-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .fb-char-count {
+        font-size: 11.5px;
+        color: var(--muted);
+        text-align: right;
+        margin-top: 4px;
+      }
+      .fb-consent {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        margin-bottom: 18px;
+        cursor: pointer;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: var(--text);
+      }
+      .fb-consent input[type="checkbox"] {
+        margin-top: 2px;
+        accent-color: var(--green);
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+      .fb-hp {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+      .fb-error {
+        font-size: 13px;
+        color: #9e2a2b;
+        background: rgba(158, 42, 43, 0.08);
+        border: 1px solid rgba(158, 42, 43, 0.28);
+        border-radius: 9px;
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        display: none;
+      }
+      [data-theme="dark"] .fb-error {
+        color: #ffb3b4;
+        background: rgba(158, 42, 43, 0.22);
+        border-color: rgba(255, 179, 180, 0.35);
+      }
+      .fb-error.is-visible {
+        display: block;
+      }
+      .fb-success {
+        display: none;
+        background: var(--ivory);
+        border: 1px solid var(--gold);
+        border-radius: 18px;
+        padding: 34px 24px;
+        margin-top: 18px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        animation: heroFade 360ms ease both;
+      }
+      .fb-success.is-visible {
+        display: block;
+      }
+      .fb-success-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 999px;
+        background: var(--green);
+        color: #f8f5ec;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+      }
+      .fb-success h3 {
+        margin: 0 0 8px;
+        font-size: 21px;
+        color: var(--heading);
+      }
+      .fb-success p {
+        margin: 0 0 18px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .fb-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+      .btn[disabled] {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+      }
+
       /* Download Band */
       .download-band {
         background: var(--green-deep);
@@ -655,6 +1035,7 @@
         .creator-monogram-letters { font-size: 56px; }
         .metrics { grid-template-columns: repeat(2, 1fr); }
         .grid-3 { grid-template-columns: 1fr; }
+        .reviews-grid { grid-template-columns: 1fr; }
         .steps { grid-template-columns: 1fr; }
         .nav-links { gap: 10px; font-size: 13px; }
         .nav-links a.hide-mobile { display: none; }
@@ -667,6 +1048,11 @@
         .metrics { grid-template-columns: 1fr; }
         .hero-actions { flex-direction: column; }
         .hero-actions .btn { width: 100%; }
+        .fb-row { grid-template-columns: 1fr; }
+        .feedback-form-wrap { padding: 22px 18px; }
+        .star-picker { gap: 4px; }
+        .star-btn svg { width: 32px; height: 32px; }
+        .fb-actions .btn { width: 100%; }
         .download-band { flex-direction: column; align-items: stretch; }
         .download-band .btn { width: 100%; }
         .nav-links .btn-sm { padding: 7px 11px; font-size: 12px; }
@@ -927,6 +1313,118 @@
         </div>
       </section>
 
+      <!-- Featured Reviews -->
+      <section class="reviews-section" id="reviews" aria-labelledby="reviews-heading">
+        <div class="reviews-header">
+          <div>
+            <h2 class="section-title" id="reviews-heading">Words from readers.</h2>
+            <p class="section-sub">
+              Selected experiences shared by people using
+              <span class="urdu-wordmark" lang="ur" dir="rtl" style="font-size: 18px; color: var(--wordmark); line-height: 1.7; margin-inline-start: 4px;">سبق</span>.
+            </p>
+          </div>
+          <div class="reviews-summary" id="reviewsSummary" style="display: none;" aria-live="polite">
+            <strong id="reviewsAvgVal">0.0</strong>
+            <span class="reviews-summary-stars" id="reviewsAvgStars" aria-hidden="true"></span>
+            <span id="reviewsTotalCount">0 ratings</span>
+          </div>
+        </div>
+
+        <div id="reviewsContainer" aria-live="polite">
+          <div class="reviews-empty" id="reviewsEmpty">
+            <p>Every story starts somewhere.<br />Be the first to share yours.</p>
+            <div class="reviews-empty-sub">Approved reader stories appear here automatically.</div>
+          </div>
+        </div>
+
+        <div class="reviews-more-wrap" id="reviewsMoreWrap" style="display: none;">
+          <button type="button" class="btn" id="reviewsLoadMore">Load more reviews</button>
+        </div>
+
+        <p class="reviews-disclaimer" id="reviewsDisclaimer">
+          Featured reviews show selected 4- and 5-star reader notes shared with explicit permission. Overall rating summaries include all submitted 1- to 5-star ratings.
+        </p>
+      </section>
+
+      <!-- Submit Feedback -->
+      <section class="feedback-section" id="feedback" aria-labelledby="feedback-heading">
+        <div class="feedback-shell">
+          <h2 class="section-title" id="feedback-heading">Did I make things easier?</h2>
+          <p class="section-sub">Your experience helps me make the next one better.</p>
+
+          <div class="star-picker" role="radiogroup" aria-label="Rate your experience from 1 to 5 stars" id="starPicker">
+            <button type="button" class="star-btn" role="radio" aria-checked="false" aria-label="1 star — Disappointed" data-rating="1">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.28 6.16 20.36l1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+            </button>
+            <button type="button" class="star-btn" role="radio" aria-checked="false" aria-label="2 stars — Needs improvement" data-rating="2">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.28 6.16 20.36l1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+            </button>
+            <button type="button" class="star-btn" role="radio" aria-checked="false" aria-label="3 stars — It's okay" data-rating="3">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.28 6.16 20.36l1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+            </button>
+            <button type="button" class="star-btn" role="radio" aria-checked="false" aria-label="4 stars — Really helpful" data-rating="4">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.28 6.16 20.36l1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+            </button>
+            <button type="button" class="star-btn" role="radio" aria-checked="false" aria-label="5 stars — Loved it" data-rating="5">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.28 6.16 20.36l1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"/></svg>
+            </button>
+          </div>
+          <div class="star-label" id="starLabel" aria-live="polite">Select a rating to share feedback</div>
+
+          <form class="feedback-form-wrap" id="feedbackForm" novalidate>
+            <h3 class="feedback-prompt" id="feedbackPrompt"></h3>
+            <p class="feedback-prompt-sub" id="feedbackPromptSub"></p>
+
+            <div class="fb-hp" aria-hidden="true">
+              <label for="fbWebsite">Leave this field empty</label>
+              <input type="text" id="fbWebsite" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="fb-field">
+              <label for="fbMessage" id="fbMessageLabel">Explanation</label>
+              <textarea
+                id="fbMessage"
+                name="message"
+                maxlength="2000"
+                placeholder=""
+              ></textarea>
+              <div class="fb-char-count"><span id="fbCharCount">0</span> / 2000</div>
+            </div>
+
+            <div class="fb-row">
+              <div class="fb-field">
+                <label for="fbName">Name <span class="fb-opt">(optional)</span></label>
+                <input type="text" id="fbName" name="name" maxlength="100" placeholder="Your name" autocomplete="name" />
+              </div>
+              <div class="fb-field">
+                <label for="fbEmail">Email <span class="fb-opt">(optional, kept private)</span></label>
+                <input type="email" id="fbEmail" name="email" maxlength="200" placeholder="you@example.com" autocomplete="email" />
+              </div>
+            </div>
+
+            <label class="fb-consent" id="fbConsentWrap" style="display: none;">
+              <input type="checkbox" id="fbConsent" name="publication_consent" />
+              <span>Allow my review and display name to appear on this website.</span>
+            </label>
+
+            <div class="fb-error" id="fbError" role="alert"></div>
+
+            <div class="fb-actions">
+              <button type="submit" class="btn btn-primary" id="fbSubmitBtn">Send feedback</button>
+            </div>
+          </form>
+
+          <div class="fb-success" id="fbSuccess" role="status" aria-live="polite">
+            <div class="fb-success-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h3 id="fbSuccessTitle">Thank you!</h3>
+            <p id="fbSuccessSub">Your feedback has been recorded.</p>
+            <button type="button" class="btn" id="fbResetBtn">Submit another response</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Final Download Callout -->
       <div class="download-band">
         <div>
@@ -997,6 +1495,414 @@
           reveals.forEach(function (el) { obs.observe(el); });
         } else {
           reveals.forEach(function (el) { el.classList.add("is-visible"); });
+        }
+
+        // --- Sabaq Feedback & Featured Reviews (Supabase) ---
+        var SUPABASE_URL = (window.SABAQ_SUPABASE_URL || "").trim().replace(/\/+$/, "");
+        var SUPABASE_ANON_KEY = (window.SABAQ_SUPABASE_ANON_KEY || "").trim();
+        var supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+        var RATING_LABELS = {
+          1: "1 star \u2014 Disappointed",
+          2: "2 stars \u2014 Needs improvement",
+          3: "3 stars \u2014 It\u2019s okay",
+          4: "4 stars \u2014 Really helpful",
+          5: "5 stars \u2014 Loved it"
+        };
+
+        var STAR_SVG_PATH = "M12 2.4l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.28 6.16 20.36l1.11-6.5-4.72-4.6 6.53-.95L12 2.4z";
+        function makeStarSvg(filled, size) {
+          var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("width", String(size || 15));
+          svg.setAttribute("height", String(size || 15));
+          svg.setAttribute("fill", filled ? "var(--gold)" : "var(--border)");
+          svg.setAttribute("aria-hidden", "true");
+          var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", STAR_SVG_PATH);
+          svg.appendChild(path);
+          return svg;
+        }
+
+        function formatMonthYear(iso) {
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return "";
+          return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        }
+
+        // Featured Reviews Loader
+        var PAGE_SIZE = 6;
+        var allReviews = [];
+        var shownCount = 0;
+        var reviewsContainer = document.getElementById("reviewsContainer");
+        var reviewsEmpty = document.getElementById("reviewsEmpty");
+        var reviewsMoreWrap = document.getElementById("reviewsMoreWrap");
+        var reviewsLoadMore = document.getElementById("reviewsLoadMore");
+        var reviewsSummary = document.getElementById("reviewsSummary");
+        var reviewsAvgVal = document.getElementById("reviewsAvgVal");
+        var reviewsAvgStars = document.getElementById("reviewsAvgStars");
+        var reviewsTotalCount = document.getElementById("reviewsTotalCount");
+
+        function renderReviewsBatch() {
+          if (!reviewsContainer) return;
+          if (!allReviews.length) {
+            reviewsContainer.innerHTML = "";
+            if (reviewsEmpty) reviewsContainer.appendChild(reviewsEmpty);
+            if (reviewsMoreWrap) reviewsMoreWrap.style.display = "none";
+            return;
+          }
+          var grid = reviewsContainer.querySelector(".reviews-grid");
+          if (!grid) {
+            reviewsContainer.innerHTML = "";
+            grid = document.createElement("div");
+            grid.className = "reviews-grid";
+            reviewsContainer.appendChild(grid);
+          }
+          var nextEnd = Math.min(shownCount + PAGE_SIZE, allReviews.length);
+          for (var i = shownCount; i < nextEnd; i++) {
+            var r = allReviews[i];
+            var card = document.createElement("article");
+            card.className = "review-card";
+
+            var body = document.createElement("div");
+            var top = document.createElement("div");
+            top.className = "review-card-top";
+
+            var stars = document.createElement("div");
+            stars.className = "review-stars";
+            stars.setAttribute("aria-label", r.rating + " out of 5 stars");
+            for (var s = 1; s <= 5; s++) {
+              stars.appendChild(makeStarSvg(s <= r.rating, 16));
+            }
+            var quote = document.createElement("span");
+            quote.className = "review-quote-mark";
+            quote.setAttribute("aria-hidden", "true");
+            quote.textContent = "\u201C";
+            top.appendChild(stars);
+            top.appendChild(quote);
+
+            var p = document.createElement("p");
+            p.className = "review-text";
+            p.style.marginTop = "12px";
+            p.textContent = r.message || "";
+
+            body.appendChild(top);
+            body.appendChild(p);
+
+            var author = document.createElement("div");
+            author.className = "review-author";
+
+            var displayName = (r.display_name && String(r.display_name).trim()) ? String(r.display_name).trim() : "Anonymous";
+            var avatar = document.createElement("div");
+            avatar.className = "review-avatar";
+            avatar.setAttribute("aria-hidden", "true");
+            avatar.textContent = displayName.charAt(0).toUpperCase();
+
+            var meta = document.createElement("div");
+            var nameEl = document.createElement("div");
+            nameEl.className = "review-name";
+            nameEl.textContent = displayName;
+            var dateEl = document.createElement("div");
+            dateEl.className = "review-date";
+            dateEl.textContent = formatMonthYear(r.created_at);
+            meta.appendChild(nameEl);
+            meta.appendChild(dateEl);
+
+            author.appendChild(avatar);
+            author.appendChild(meta);
+
+            card.appendChild(body);
+            card.appendChild(author);
+            grid.appendChild(card);
+          }
+          shownCount = nextEnd;
+          if (reviewsMoreWrap) {
+            reviewsMoreWrap.style.display = shownCount < allReviews.length ? "block" : "none";
+          }
+        }
+
+        if (reviewsLoadMore) {
+          reviewsLoadMore.addEventListener("click", renderReviewsBatch);
+        }
+
+        function loadPublicReviews() {
+          if (!supabaseConfigured) return;
+          var headers = {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + SUPABASE_ANON_KEY
+          };
+          fetch(SUPABASE_URL + "/rest/v1/public_reviews?select=id,rating,message,display_name,created_at&order=created_at.desc", {
+            headers: headers
+          })
+            .then(function (res) { return res.ok ? res.json() : []; })
+            .then(function (data) {
+              if (Array.isArray(data) && data.length) {
+                allReviews = data.filter(function (item) {
+                  return item && item.rating >= 4 && item.message && String(item.message).trim().length > 0;
+                });
+                shownCount = 0;
+                renderReviewsBatch();
+              }
+            })
+            .catch(function () {});
+
+          fetch(SUPABASE_URL + "/rest/v1/rpc/get_rating_summary", {
+            method: "POST",
+            headers: Object.assign({ "Content-Type": "application/json" }, headers),
+            body: "{}"
+          })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (summary) {
+              if (summary && Number(summary.total) > 0 && reviewsSummary) {
+                var total = Number(summary.total);
+                var avg = Number(summary.average || 0);
+                if (reviewsAvgVal) reviewsAvgVal.textContent = avg.toFixed(1);
+                if (reviewsTotalCount) reviewsTotalCount.textContent = total + (total === 1 ? " rating" : " ratings");
+                if (reviewsAvgStars) {
+                  reviewsAvgStars.innerHTML = "";
+                  var rounded = Math.round(avg);
+                  for (var s = 1; s <= 5; s++) {
+                    reviewsAvgStars.appendChild(makeStarSvg(s <= rounded, 14));
+                  }
+                }
+                reviewsSummary.style.display = "inline-flex";
+              }
+            })
+            .catch(function () {});
+        }
+        loadPublicReviews();
+
+        // Interactive Feedback Form
+        var starPicker = document.getElementById("starPicker");
+        var starButtons = starPicker ? Array.prototype.slice.call(starPicker.querySelectorAll(".star-btn")) : [];
+        var starLabel = document.getElementById("starLabel");
+        var feedbackForm = document.getElementById("feedbackForm");
+        var feedbackPrompt = document.getElementById("feedbackPrompt");
+        var feedbackPromptSub = document.getElementById("feedbackPromptSub");
+        var fbMessage = document.getElementById("fbMessage");
+        var fbMessageLabel = document.getElementById("fbMessageLabel");
+        var fbCharCount = document.getElementById("fbCharCount");
+        var fbName = document.getElementById("fbName");
+        var fbEmail = document.getElementById("fbEmail");
+        var fbConsentWrap = document.getElementById("fbConsentWrap");
+        var fbConsent = document.getElementById("fbConsent");
+        var fbWebsite = document.getElementById("fbWebsite");
+        var fbError = document.getElementById("fbError");
+        var fbSubmitBtn = document.getElementById("fbSubmitBtn");
+        var fbSuccess = document.getElementById("fbSuccess");
+        var fbSuccessTitle = document.getElementById("fbSuccessTitle");
+        var fbSuccessSub = document.getElementById("fbSuccessSub");
+        var fbResetBtn = document.getElementById("fbResetBtn");
+
+        var selectedRating = 0;
+        var isSubmitting = false;
+
+        function paintStars(rating, hoverRating) {
+          starButtons.forEach(function (b) {
+            var val = Number(b.getAttribute("data-rating"));
+            b.classList.toggle("is-active", val <= rating);
+            b.classList.toggle("is-hover", hoverRating > 0 && val <= hoverRating);
+            b.setAttribute("aria-checked", val === rating ? "true" : "false");
+          });
+          if (starLabel) {
+            var active = hoverRating || rating;
+            starLabel.textContent = active ? RATING_LABELS[active] : "Select a rating to share feedback";
+          }
+        }
+
+        function showError(msg) {
+          if (!fbError) return;
+          fbError.textContent = msg;
+          fbError.classList.add("is-visible");
+        }
+
+        function clearError() {
+          if (!fbError) return;
+          fbError.textContent = "";
+          fbError.classList.remove("is-visible");
+        }
+
+        function configureFormForRating(rating) {
+          clearError();
+          if (fbSuccess) fbSuccess.classList.remove("is-visible");
+          if (feedbackForm) feedbackForm.classList.add("is-open");
+
+          if (rating <= 3) {
+            if (feedbackPrompt) feedbackPrompt.textContent = "Looks like I have some work to do.";
+            if (feedbackPromptSub) feedbackPromptSub.textContent = "Tell me what went wrong. I\u2019ll try to make it better.";
+            if (fbMessageLabel) fbMessageLabel.innerHTML = 'What went wrong? <span style="color:#9e2a2b;">*</span> <span class="fb-opt">(required, at least 10 characters)</span>';
+            if (fbMessage) {
+              fbMessage.placeholder = "What disappointed you or what could I improve?";
+              fbMessage.required = true;
+            }
+            if (fbConsentWrap) fbConsentWrap.style.display = "none";
+            if (fbConsent) fbConsent.checked = false;
+          } else {
+            if (feedbackPrompt) feedbackPrompt.textContent = "Glad I could make things easier!";
+            if (feedbackPromptSub) feedbackPromptSub.textContent = "Leave a quick note if you\u2019d like, or simply submit your rating.";
+            if (fbMessageLabel) fbMessageLabel.innerHTML = 'Your review <span class="fb-opt">(optional)</span>';
+            if (fbMessage) {
+              fbMessage.placeholder = "What did you like about \u0633\u0628\u0642?";
+              fbMessage.required = false;
+            }
+            if (fbConsentWrap) fbConsentWrap.style.display = "flex";
+          }
+        }
+
+        starButtons.forEach(function (b) {
+          var val = Number(b.getAttribute("data-rating"));
+          b.addEventListener("mouseenter", function () { paintStars(selectedRating, val); });
+          b.addEventListener("mouseleave", function () { paintStars(selectedRating, 0); });
+          b.addEventListener("focus", function () { paintStars(selectedRating, val); });
+          b.addEventListener("blur", function () { paintStars(selectedRating, 0); });
+          b.addEventListener("click", function () {
+            selectedRating = val;
+            paintStars(selectedRating, 0);
+            configureFormForRating(selectedRating);
+          });
+          b.addEventListener("keydown", function (e) {
+            if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+              e.preventDefault();
+              var next = Math.min(5, val + 1);
+              selectedRating = next;
+              paintStars(selectedRating, 0);
+              configureFormForRating(selectedRating);
+              starButtons[next - 1].focus();
+            } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+              e.preventDefault();
+              var prev = Math.max(1, val - 1);
+              selectedRating = prev;
+              paintStars(selectedRating, 0);
+              configureFormForRating(selectedRating);
+              starButtons[prev - 1].focus();
+            }
+          });
+        });
+
+        if (fbMessage && fbCharCount) {
+          fbMessage.addEventListener("input", function () {
+            fbCharCount.textContent = String(fbMessage.value.length);
+            if (selectedRating <= 3 && fbMessage.value.trim().length >= 10) {
+              clearError();
+            }
+          });
+        }
+
+        if (fbResetBtn) {
+          fbResetBtn.addEventListener("click", function () {
+            selectedRating = 0;
+            paintStars(0, 0);
+            if (fbSuccess) fbSuccess.classList.remove("is-visible");
+            if (feedbackForm) {
+              feedbackForm.reset();
+              feedbackForm.classList.remove("is-open");
+            }
+            if (fbCharCount) fbCharCount.textContent = "0";
+            clearError();
+          });
+        }
+
+        if (feedbackForm) {
+          feedbackForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            clearError();
+            if (isSubmitting) return;
+
+            if (fbWebsite && fbWebsite.value.trim() !== "") {
+              return;
+            }
+            if (selectedRating < 1 || selectedRating > 5) {
+              showError("Please select a star rating first.");
+              return;
+            }
+
+            var message = fbMessage ? fbMessage.value.trim() : "";
+            var name = fbName ? fbName.value.trim() : "";
+            var email = fbEmail ? fbEmail.value.trim() : "";
+            var consent = Boolean(selectedRating >= 4 && fbConsent && fbConsent.checked);
+
+            if (selectedRating <= 3 && message.length < 10) {
+              showError("Please share at least 10 characters explaining what went wrong so I can improve.");
+              if (fbMessage) fbMessage.focus();
+              return;
+            }
+            if (message.length > 2000) {
+              showError("Please keep your feedback under 2,000 characters.");
+              return;
+            }
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              showError("Please enter a valid email address, or leave it blank.");
+              if (fbEmail) fbEmail.focus();
+              return;
+            }
+
+            try {
+              var lastTs = Number(sessionStorage.getItem("sabaq_last_feedback_ts") || 0);
+              if (lastTs && Date.now() - lastTs < 15000) {
+                showError("Please wait a few seconds before submitting another response.");
+                return;
+              }
+            } catch (err) {}
+
+            if (!supabaseConfigured) {
+              showError("Feedback database is not connected yet. Configure Supabase credentials in web/config.js to enable live submissions.");
+              return;
+            }
+
+            isSubmitting = true;
+            if (fbSubmitBtn) {
+              fbSubmitBtn.disabled = true;
+              fbSubmitBtn.textContent = "Sending\u2026";
+            }
+
+            var payload = {
+              rating: selectedRating,
+              message: message || null,
+              name: name || null,
+              email: email || null,
+              publication_consent: consent,
+              source: "website"
+            };
+
+            fetch(SUPABASE_URL + "/rest/v1/feedback", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                apikey: SUPABASE_ANON_KEY,
+                Authorization: "Bearer " + SUPABASE_ANON_KEY,
+                Prefer: "return=minimal"
+              },
+              body: JSON.stringify(payload)
+            })
+              .then(function (res) {
+                if (!res.ok) {
+                  return res.text().then(function (txt) {
+                    throw new Error(txt || "Could not submit feedback.");
+                  });
+                }
+                try { sessionStorage.setItem("sabaq_last_feedback_ts", String(Date.now())); } catch (err) {}
+                var wasLow = selectedRating <= 3;
+                if (feedbackForm) {
+                  feedbackForm.reset();
+                  feedbackForm.classList.remove("is-open");
+                }
+                if (fbCharCount) fbCharCount.textContent = "0";
+                if (fbSuccessTitle) fbSuccessTitle.textContent = wasLow ? "Thank you for being honest." : "Thank you for supporting \u0633\u0628\u0642.";
+                if (fbSuccessSub) fbSuccessSub.textContent = wasLow ? "This helps me improve." : "It means a lot.";
+                if (fbSuccess) fbSuccess.classList.add("is-visible");
+                loadPublicReviews();
+              })
+              .catch(function () {
+                showError("Unable to send your feedback right now. Your text has been preserved\u2014please try again shortly.");
+              })
+              .finally(function () {
+                isSubmitting = false;
+                if (fbSubmitBtn) {
+                  fbSubmitBtn.disabled = false;
+                  fbSubmitBtn.textContent = "Send feedback";
+                }
+              });
+          });
         }
       })();
     </script>

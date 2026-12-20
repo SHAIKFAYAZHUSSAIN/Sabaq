@@ -35,6 +35,13 @@ All data stays inside your browser's local storage (`chrome.storage.local` and `
 ## Pronunciation
 Pronunciation uses your browser's built-in `speechSynthesis` API and prefers **local device English voices** (`voice.localService === true`).
 
+## Website Feedback & Reviews
+When you submit feedback on the Sabaq website:
+- Ratings (1–5 stars), optional/mandatory explanation, optional name, and optional email are stored securely in Supabase PostgreSQL with Row Level Security.
+- **1, 2, and 3-star feedback** is strictly private and visible only to the authorized administrator for product improvement.
+- **4 and 5-star feedback** is also private by default. A review becomes eligible to appear in the public **Featured Reviews** section **only** when you explicitly check the publication consent box, provide a written explanation, and the administrator approves it.
+- Email addresses are never displayed publicly.
+
 ## Deleting Your Data
 Open **Settings & Privacy** in Sabaq to:
 - Clear temporary cache
