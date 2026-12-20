@@ -93,6 +93,11 @@ CREATE TRIGGER trg_feedback_updated_at
 -- 3. Row Level Security on feedback
 ALTER TABLE public.feedback ENABLE ROW LEVEL SECURITY;
 
+-- Table-level grants (RLS policies below still enforce strict per-row access)
+GRANT SELECT ON public.admin_users TO authenticated;
+GRANT INSERT ON public.feedback TO anon, authenticated;
+GRANT SELECT, UPDATE, DELETE ON public.feedback TO authenticated;
+
 -- Anonymous visitors can INSERT only valid new unapproved feedback
 DROP POLICY IF EXISTS "Public can submit feedback" ON public.feedback;
 CREATE POLICY "Public can submit feedback"
