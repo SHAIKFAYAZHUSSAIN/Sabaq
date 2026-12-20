@@ -1625,12 +1625,17 @@
           reviewsLoadMore.addEventListener("click", renderReviewsBatch);
         }
 
+        function supabaseHeaders(extra) {
+          var h = { apikey: SUPABASE_ANON_KEY };
+          if (/^eyJ/.test(SUPABASE_ANON_KEY)) {
+            h.Authorization = "Bearer " + SUPABASE_ANON_KEY;
+          }
+          return extra ? Object.assign(h, extra) : h;
+        }
+
         function loadPublicReviews() {
           if (!supabaseConfigured) return;
-          var headers = {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: "Bearer " + SUPABASE_ANON_KEY
-          };
+          var headers = supabaseHeaders();
           fetch(SUPABASE_URL + "/rest/v1/public_reviews?select=id,rating,message,display_name,created_at&order=created_at.desc", {
             headers: headers
           })
@@ -1866,12 +1871,10 @@
 
             fetch(SUPABASE_URL + "/rest/v1/feedback", {
               method: "POST",
-              headers: {
+              headers: supabaseHeaders({
                 "Content-Type": "application/json",
-                apikey: SUPABASE_ANON_KEY,
-                Authorization: "Bearer " + SUPABASE_ANON_KEY,
                 Prefer: "return=minimal"
-              },
+              }),
               body: JSON.stringify(payload)
             })
               .then(function (res) {
