@@ -16,6 +16,8 @@ let isExpanded = false;
 let isSaved = false;
 
 const ICON_URL = chrome.runtime.getURL('assets/icons/sabaq-48.png');
+const URDU_FONT_URL = chrome.runtime.getURL('assets/fonts/NotoNastaliqUrdu-Regular.ttf');
+const NASKH_FONT_URL = chrome.runtime.getURL('assets/fonts/NotoNaskhArabic-Regular.ttf');
 
 function isExcludedHost(): boolean {
   const host = window.location.hostname.toLowerCase();
@@ -30,6 +32,20 @@ function getIconDiameter(): number {
 
 function buildShadowStyles(): string {
   return `
+    @font-face {
+      font-family: "Noto Nastaliq Urdu";
+      src: url("${URDU_FONT_URL}") format("truetype");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Noto Naskh Arabic";
+      src: url("${NASKH_FONT_URL}") format("truetype");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
     :host { all: initial; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     * { box-sizing: border-box; }
 
@@ -95,7 +111,7 @@ function buildShadowStyles(): string {
       }
     }
     @keyframes sabaqIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0.92; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .sabaq-header {
@@ -107,12 +123,20 @@ function buildShadowStyles(): string {
     .sabaq-brand {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
+      gap: 7px;
+      font-size: 13px;
       color: var(--brand, #234736);
+    }
+    .sabaq-wordmark {
+      font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      letter-spacing: 0 !important;
+      line-height: 2;
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-block;
+      margin-top: -3px;
     }
     .sabaq-brand img {
       width: 16px;
@@ -356,7 +380,10 @@ function renderCard(result: LookupResponse | null, loading = false, errorMsg?: s
   logo.src = ICON_URL;
   logo.alt = 'Sabaq';
   brand.appendChild(logo);
-  brand.appendChild(document.createTextNode('Sabaq'));
+  const wm = createEl('span', 'sabaq-wordmark', 'سبق');
+  wm.setAttribute('lang', 'ur');
+  wm.setAttribute('dir', 'rtl');
+  brand.appendChild(wm);
   header.appendChild(brand);
 
   const closeBtn = createEl('button', 'sabaq-close', '×');
@@ -556,22 +583,33 @@ function renderCard(result: LookupResponse | null, loading = false, errorMsg?: s
   }
 }
 
+async function sendLookupMessage(ctx: SelectionContext, overrideLevel?: 'simple') {
+  return chrome.runtime.sendMessage({
+    type: 'SABAQ_LOOKUP',
+    payload: {
+      selectedText: ctx.selectedText,
+      sentence: ctx.sentence,
+      previousSentence: ctx.previousSentence,
+      nextSentence: ctx.nextSentence,
+      selectionStart: ctx.selectionStart,
+      selectionEnd: ctx.selectionEnd,
+      readerLevel: overrideLevel,
+    },
+  });
+}
+
 async function runLookup(ctx: SelectionContext, overrideLevel?: 'simple'): Promise<void> {
   isSaved = false;
   renderCard(null, true);
   try {
-    const resp = await chrome.runtime.sendMessage({
-      type: 'SABAQ_LOOKUP',
-      payload: {
-        selectedText: ctx.selectedText,
-        sentence: ctx.sentence,
-        previousSentence: ctx.previousSentence,
-        nextSentence: ctx.nextSentence,
-        selectionStart: ctx.selectionStart,
-        selectionEnd: ctx.selectionEnd,
-        readerLevel: overrideLevel,
-      },
-    });
+    let resp;
+    try {
+      resp = await sendLookupMessage(ctx, overrideLevel);
+    } catch {
+      // Retry once if the MV3 service worker was waking up
+      await new Promise((r) => setTimeout(r, 150));
+      resp = await sendLookupMessage(ctx, overrideLevel);
+    }
     if (resp?.ok && resp.result) {
       currentResult = resp.result as LookupResponse;
       renderCard(currentResult, false);
@@ -635,6 +673,11 @@ let selTimer: number | null = null;
 document.addEventListener('mouseup', () => {
   if (selTimer) window.clearTimeout(selTimer);
   selTimer = window.setTimeout(handleSelection, 30);
+});
+
+document.addEventListener('dblclick', () => {
+  if (selTimer) window.clearTimeout(selTimer);
+  selTimer = window.setTimeout(handleSelection, 40);
 });
 
 document.addEventListener('keyup', (e) => {

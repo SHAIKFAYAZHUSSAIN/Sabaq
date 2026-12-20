@@ -60,7 +60,10 @@ function Settings() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <img src="assets/icons/sabaq-48.png" alt="Sabaq" style={{ width: 40, height: 40, borderRadius: 10 }} />
           <div>
-            <h1 className="sabaq-serif" style={{ margin: 0, fontSize: 28, lineHeight: 1.15 }}>Settings &amp; Privacy</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span className="sabaq-wordmark" lang="ur" dir="rtl" style={{ fontSize: 24, lineHeight: 1.75, color: 'var(--sabaq-green)' }}>سبق</span>
+              <h1 className="sabaq-serif" style={{ margin: 0, fontSize: 24, lineHeight: 1.2 }}>Settings &amp; Privacy</h1>
+            </div>
             <div style={{ fontSize: 13, color: 'var(--sabaq-text-muted)' }}>
               All preferences and vocabulary stay on your device.
             </div>

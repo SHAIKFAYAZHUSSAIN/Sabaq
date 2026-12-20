@@ -1,9 +1,10 @@
-# Sabaq — Every word, in your words.
+# <span lang="ur" dir="rtl">سبق</span> (Sabaq) — Every word, in your words.
 
 <p align="center">
   <img src="assets/icons/sabaq-128.png" alt="Sabaq logo" width="88" height="88" />
 </p>
 
+> **Official brand name:** <span lang="ur" dir="rtl">سبق</span> &nbsp;|&nbsp; **Tagline:** Every word, in your words.
 > **Founding principle:** Understanding what you read should be free.
 
 Sabaq is a **privacy-first, offline-capable Chrome Manifest V3 reading companion** that helps you understand unfamiliar English words, phrases, idioms, and difficult sentences right inside their original context—without leaving the page, creating an account, or sending your reading text to any external server.

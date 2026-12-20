@@ -8,7 +8,7 @@ export interface PhrasesResource {
   license: string;
 }
 
-const MAX_CACHED_SHARDS = 12;
+const MAX_CACHED_SHARDS = 27;
 
 export function shardNameFor(lemma: string): string {
   if (!lemma) return 'other';
@@ -132,6 +132,10 @@ export class SabaqDictionary {
 
     this.loadingShards.set(shard, promise);
     return promise;
+  }
+
+  isShardCached(lemma: string): boolean {
+    return this.shardCache.has(shardNameFor(lemma.toLowerCase().trim()));
   }
 
   async lookup(lemma: string): Promise<DictionarySense[] | null> {

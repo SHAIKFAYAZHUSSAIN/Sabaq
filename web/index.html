@@ -16,6 +16,38 @@
       rel="stylesheet"
     />
     <style>
+      @font-face {
+        font-family: "Noto Nastaliq Urdu";
+        src: url("./fonts/NotoNastaliqUrdu-Regular.ttf") format("truetype");
+        font-weight: 400 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Noto Naskh Arabic";
+        src: url("./fonts/NotoNaskhArabic-Regular.ttf") format("truetype");
+        font-weight: 400 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      .urdu-wordmark {
+        font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+        direction: rtl;
+        unicode-bidi: isolate;
+        letter-spacing: 0 !important;
+        line-height: 1.95;
+        display: inline-block;
+        font-weight: 600;
+        vertical-align: middle;
+      }
+
+      @keyframes heroFade {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .hero-fade { animation: heroFade 480ms ease both; }
+
       :root {
         --green: #234736;
         --green-deep: #17382b;
@@ -443,9 +475,9 @@
   <body>
     <header>
       <div class="container nav">
-        <a href="#" class="brand">
+        <a href="#" class="brand" aria-label="Sabaq home">
           <img src="./sabaq-128.png" alt="Sabaq logo" />
-          <span class="brand-name">Sabaq</span>
+          <span class="urdu-wordmark" lang="ur" dir="rtl" style="font-size: 24px; color: var(--green-deep); margin-top: -4px;">سبق</span>
         </a>
         <nav class="nav-links">
           <a href="#features">Features</a>
@@ -459,8 +491,11 @@
     <main class="container">
       <!-- Hero -->
       <section class="hero">
-        <div>
+        <div class="hero-fade">
           <div class="eyebrow">Offline-First &middot; Local RAG &middot; Free Forever</div>
+          <div class="urdu-wordmark" lang="ur" dir="rtl" style="display: block; font-size: clamp(54px, 7vw, 76px); line-height: 1.85; color: var(--green); margin: -6px 0 4px;">
+            سبق
+          </div>
           <h1>Every word, in your words.</h1>
           <p class="lead">
             Sabaq is a quiet, privacy-first Chrome reading companion that explains unfamiliar words,
@@ -489,7 +524,7 @@
           <div class="preview-top">
             <div class="preview-brand">
               <img src="./sabaq-128.png" alt="Sabaq" />
-              Sabaq
+              <span class="urdu-wordmark" lang="ur" dir="rtl" style="font-size: 16px; line-height: 1.9; color: var(--green); margin-top: -3px;">سبق</span>
             </div>
             <span class="preview-badge">100% Local RAG</span>
           </div>
@@ -655,7 +690,7 @@
       </div>
 
       <footer>
-        <div><strong>Sabaq</strong> &mdash; Every word, in your words. Built with Open English WordNet 2026 (CC BY 4.0).</div>
+        <div><span class="urdu-wordmark" lang="ur" dir="rtl" style="font-size: 16px; color: var(--green-deep); margin-inline-end: 6px;">سبق</span> &mdash; Every word, in your words. Built with Open English WordNet 2026 (CC BY 4.0).</div>
         <div>
           <a href="https://github.com/SHAIKFAYAZHUSSAIN/Sabaq" target="_blank" rel="noopener">Source on GitHub</a>
         </div>

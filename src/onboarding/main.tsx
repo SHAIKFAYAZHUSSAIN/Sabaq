@@ -82,9 +82,9 @@ function Onboarding() {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <img src="assets/icons/sabaq-48.png" alt="Sabaq" style={{ width: 36, height: 36, borderRadius: 10 }} />
-            <span className="sabaq-serif" style={{ fontSize: 18, fontWeight: 700 }}>Sabaq</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+            <img src="assets/icons/sabaq-48.png" alt="Sabaq" style={{ width: 38, height: 38, borderRadius: 10 }} />
+            <span className="sabaq-wordmark" lang="ur" dir="rtl" style={{ fontSize: 24, lineHeight: 1.85, color: 'var(--sabaq-green)' }}>سبق</span>
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             {[0, 1, 2].map((i) => (
@@ -104,7 +104,10 @@ function Onboarding() {
 
         {page === 0 && (
           <div>
-            <h1 className="sabaq-serif" style={{ fontSize: 32, margin: '0 0 12px 0', lineHeight: 1.2 }}>
+            <div className="sabaq-wordmark" lang="ur" dir="rtl" style={{ fontSize: 44, lineHeight: 1.9, color: 'var(--sabaq-green)', marginBottom: 4 }}>
+              سبق
+            </div>
+            <h1 className="sabaq-serif" style={{ fontSize: 28, margin: '0 0 12px 0', lineHeight: 1.25 }}>
               Every word, in your words.
             </h1>
             <p style={{ fontSize: 15.5, color: 'var(--sabaq-text-muted)', margin: '0 0 24px 0' }}>

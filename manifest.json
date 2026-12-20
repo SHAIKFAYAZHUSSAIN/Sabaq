@@ -49,7 +49,9 @@
       "resources": [
         "assets/icons/sabaq-32.png",
         "assets/icons/sabaq-48.png",
-        "assets/icons/sabaq-128.png"
+        "assets/icons/sabaq-128.png",
+        "assets/fonts/NotoNastaliqUrdu-Regular.ttf",
+        "assets/fonts/NotoNaskhArabic-Regular.ttf"
       ],
       "matches": ["http://*/*", "https://*/*"]
     }

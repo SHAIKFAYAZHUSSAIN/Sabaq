@@ -158,10 +158,10 @@ function Dashboard() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <img src="assets/icons/sabaq-48.png" alt="Sabaq" style={{ width: 34, height: 34, borderRadius: 9 }} />
+          <img src="assets/icons/sabaq-48.png" alt="Sabaq" style={{ width: 36, height: 36, borderRadius: 9 }} />
           <div>
-            <div className="sabaq-serif" style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.1 }}>Sabaq</div>
-            <div style={{ fontSize: 11, color: 'var(--sabaq-text-muted)' }}>Vocabulary Library</div>
+            <div className="sabaq-wordmark" lang="ur" dir="rtl" style={{ fontSize: 22, lineHeight: 1.75, color: 'var(--sabaq-green)' }}>سبق</div>
+            <div style={{ fontSize: 11, color: 'var(--sabaq-text-muted)', marginTop: -2 }}>Vocabulary Library</div>
           </div>
         </div>
 

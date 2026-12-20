@@ -81,10 +81,10 @@ function Popup() {
             style={{ width: 36, height: 36, borderRadius: 10, border: '1px solid var(--sabaq-border)' }}
           />
           <div>
-            <div className="sabaq-serif" style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.15 }}>
-              Sabaq
+            <div className="sabaq-wordmark" lang="ur" dir="rtl" style={{ fontSize: 22, lineHeight: 1.75, color: 'var(--sabaq-green)' }}>
+              سبق
             </div>
-            <div style={{ fontSize: 11.5, color: 'var(--sabaq-text-muted)' }}>
+            <div style={{ fontSize: 11.5, color: 'var(--sabaq-text-muted)', marginTop: -2 }}>
               Every word, in your words.
             </div>
           </div>

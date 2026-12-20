@@ -60,6 +60,7 @@ for (const page of uiPages) {
     outfile: path.join(DIST, `${page.name}.js`),
     format: 'esm',
     loader: { '.css': 'css' },
+    external: ['./assets/fonts/*'],
     jsx: 'automatic',
   });
   // Inject CSS link if emitted

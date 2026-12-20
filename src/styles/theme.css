@@ -1,4 +1,33 @@
+@font-face {
+  font-family: "Noto Nastaliq Urdu";
+  src: url("./assets/fonts/NotoNastaliqUrdu-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  src: url("./assets/fonts/NotoNaskhArabic-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.sabaq-wordmark {
+  font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+  letter-spacing: 0 !important;
+  line-height: 1.95;
+  display: inline-block;
+  font-weight: 600;
+  vertical-align: middle;
+  color: var(--sabaq-wordmark-color, #234736);
+}
+
 :root {
+  --sabaq-wordmark-color: #234736;
   /* Sabaq Literary Palette — Light Mode */
   --sabaq-green: #234736;
   --sabaq-green-deep: #17382b;
@@ -23,6 +52,7 @@
 }
 
 [data-theme="dark"] {
+  --sabaq-wordmark-color: #f8f5ec;
   --sabaq-green: #2f5e48;
   --sabaq-green-deep: #1c3a2d;
   --sabaq-cream: #101a15;

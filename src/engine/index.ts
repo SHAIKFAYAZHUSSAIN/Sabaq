@@ -28,7 +28,8 @@ export class SabaqEngine {
     this.dictionary = new SabaqDictionary(loader);
     this.rag = new LocalRagRetriever(
       (lemma) => this.dictionary.lookup(lemma),
-      (word) => this.dictionary.getZipf(word)
+      (word) => this.dictionary.getZipf(word),
+      (lemma) => this.dictionary.isShardCached(lemma)
     );
   }
 
@@ -221,13 +222,15 @@ export class SabaqEngine {
     const availablePos = Array.from(new Set(candidates.map((c) => c.p))) as PosTag[];
     const posEst = estimatePosInContext(sentence, selStart, selEnd, availablePos);
 
-    // 6. Local Offline RAG context expansion (retrieve OEWN passages for surrounding words)
-    const ragExpansion = await this.rag.expandContext(
-      sentence,
-      resolvedLemma,
-      req.previousSentence,
-      req.nextSentence
-    );
+    // 6. Local Offline RAG context expansion — skip when word is unambiguous (1 sense)
+    const ragExpansion = candidates.length > 1
+      ? await this.rag.expandContext(
+          sentence,
+          resolvedLemma,
+          req.previousSentence,
+          req.nextSentence
+        )
+      : { expandedWeights: new Map<string, number>(), bridgeTerms: [], groundedCount: 0 };
 
     // 7. Rank candidate senses using trained WSD ranker + RAG BM25/cosine grounding
     const ranked = rankSenses(

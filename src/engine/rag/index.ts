@@ -17,8 +17,8 @@ export interface RagContextExpansion {
   groundedCount: number;
 }
 
-const MAX_RAG_CACHE = 400;
-const MAX_QUERY_WORDS = 8;
+const MAX_RAG_CACHE = 800;
+const MAX_QUERY_WORDS = 4;
 
 /**
  * Local Offline Retrieval-Augmented Grounding (RAG) module.
@@ -36,13 +36,16 @@ export class LocalRagRetriever {
   private passageCache = new Map<string, RagRetrievedPassage>();
   private lookupFn: (lemma: string) => Promise<DictionarySense[] | null>;
   private getZipf: (word: string) => number;
+  private isCachedFn?: (lemma: string) => boolean;
 
   constructor(
     lookupFn: (lemma: string) => Promise<DictionarySense[] | null>,
-    getZipf: (word: string) => number
+    getZipf: (word: string) => number,
+    isCachedFn?: (lemma: string) => boolean
   ) {
     this.lookupFn = lookupFn;
     this.getZipf = getZipf;
+    this.isCachedFn = isCachedFn;
   }
 
   private idf(word: string): number {
@@ -134,7 +137,13 @@ export class LocalRagRetriever {
       seen.add(low);
       uniqueWords.push(low);
     }
-    uniqueWords.sort((a, b) => this.idf(b) - this.idf(a));
+    // Prioritize already-cached shards first (zero disk I/O), then highest-IDF words
+    uniqueWords.sort((a, b) => {
+      const aCached = this.isCachedFn?.(a) ? 1 : 0;
+      const bCached = this.isCachedFn?.(b) ? 1 : 0;
+      if (aCached !== bCached) return bCached - aCached;
+      return this.idf(b) - this.idf(a);
+    });
     const queryWords = uniqueWords.slice(0, MAX_QUERY_WORDS);
 
     const expandedWeights = new Map<string, number>();
