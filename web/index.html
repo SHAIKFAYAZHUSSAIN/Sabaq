@@ -972,6 +972,129 @@
         transform: none;
       }
 
+      /* Floating Corner Review Toast (approved public reviews only, never 1–2★) */
+      .review-toast {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 35;
+        width: 310px;
+        max-width: calc(100vw - 28px);
+        background: var(--ivory);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--gold);
+        border-radius: 14px;
+        padding: 14px 16px 13px;
+        box-shadow: var(--shadow);
+        color: var(--text);
+        opacity: 0;
+        transform: translateY(14px);
+        pointer-events: none;
+        transition: opacity 360ms ease, transform 360ms ease, border-color 180ms ease;
+        cursor: pointer;
+      }
+      .review-toast.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .review-toast:hover {
+        border-color: var(--gold);
+      }
+      .review-toast-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .review-toast-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+      .review-toast-close {
+        appearance: none;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        line-height: 1;
+        padding: 0;
+        transition: background 140ms ease, color 140ms ease;
+      }
+      .review-toast-close:hover {
+        background: var(--surface-alt);
+        color: var(--heading);
+      }
+      .review-toast-text {
+        margin: 0 0 10px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .review-toast-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .review-toast-author {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+      }
+      .review-toast-avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: var(--green);
+        color: #f8f5ec;
+        font-family: "Lora", Georgia, serif;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .review-toast-name {
+        font-weight: 600;
+        color: var(--heading);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      @media (max-width: 640px) {
+        .review-toast {
+          right: 12px;
+          left: 12px;
+          bottom: 12px;
+          width: auto;
+          max-width: none;
+          padding: 11px 14px 10px;
+        }
+        .review-toast-text {
+          -webkit-line-clamp: 2;
+          font-size: 12.5px;
+          margin-bottom: 7px;
+        }
+      }
+
       /* Download Band */
       .download-band {
         background: var(--green-deep);
@@ -1457,6 +1580,22 @@
         </div>
       </footer>
     </main>
+
+    <!-- Floating Corner Review Toast -->
+    <aside class="review-toast" id="reviewToast" aria-label="Reader review highlight" aria-live="polite" hidden>
+      <div class="review-toast-top">
+        <span class="review-toast-stars" id="reviewToastStars" aria-hidden="true"></span>
+        <button type="button" class="review-toast-close" id="reviewToastClose" aria-label="Dismiss review highlight">&times;</button>
+      </div>
+      <p class="review-toast-text" id="reviewToastText"></p>
+      <div class="review-toast-footer">
+        <span class="review-toast-author">
+          <span class="review-toast-avatar" id="reviewToastAvatar" aria-hidden="true"></span>
+          <span class="review-toast-name" id="reviewToastName"></span>
+        </span>
+        <span id="reviewToastDate"></span>
+      </div>
+    </aside>
     <script>
       (function () {
         var yrEl = document.getElementById("copyrightYear");
@@ -1625,6 +1764,84 @@
           reviewsLoadMore.addEventListener("click", renderReviewsBatch);
         }
 
+        // Floating Corner Review Toast (3, 4, 5★ approved public reviews only; never 1–2★)
+        var toastEl = document.getElementById("reviewToast");
+        var toastStars = document.getElementById("reviewToastStars");
+        var toastText = document.getElementById("reviewToastText");
+        var toastAvatar = document.getElementById("reviewToastAvatar");
+        var toastName = document.getElementById("reviewToastName");
+        var toastDate = document.getElementById("reviewToastDate");
+        var toastClose = document.getElementById("reviewToastClose");
+        var toastTimer = null;
+        var toastPaused = false;
+        var toastIndex = 0;
+        var toastItems = [];
+        var toastDismissed = false;
+        try { toastDismissed = sessionStorage.getItem("sabaq_toast_dismissed") === "1"; } catch (e) {}
+
+        function renderToastItem(item) {
+          if (!toastEl || !item) return;
+          if (toastStars) {
+            toastStars.innerHTML = "";
+            for (var s = 1; s <= 5; s++) {
+              toastStars.appendChild(makeStarSvg(s <= item.rating, 13));
+            }
+            toastStars.setAttribute("aria-label", item.rating + " out of 5 stars");
+          }
+          if (toastText) toastText.textContent = "\u201C" + String(item.message || "").trim() + "\u201D";
+          var name = (item.display_name && String(item.display_name).trim()) ? String(item.display_name).trim() : "Anonymous";
+          if (toastName) toastName.textContent = name;
+          if (toastAvatar) toastAvatar.textContent = name.charAt(0).toUpperCase();
+          if (toastDate) toastDate.textContent = formatMonthYear(item.created_at);
+        }
+
+        function initReviewToast(reviews) {
+          if (!toastEl || toastDismissed) return;
+          toastItems = (reviews || []).filter(function (item) {
+            return item && item.rating >= 3 && item.rating <= 5 && item.message && String(item.message).trim().length > 0;
+          });
+          if (!toastItems.length) return;
+          toastEl.hidden = false;
+          toastIndex = 0;
+          renderToastItem(toastItems[toastIndex]);
+          setTimeout(function () {
+            if (!toastDismissed) toastEl.classList.add("is-visible");
+          }, 900);
+          if (toastTimer) clearInterval(toastTimer);
+          if (toastItems.length > 1) {
+            toastTimer = setInterval(function () {
+              if (toastPaused || toastDismissed) return;
+              toastEl.classList.remove("is-visible");
+              setTimeout(function () {
+                if (toastDismissed) return;
+                toastIndex = (toastIndex + 1) % toastItems.length;
+                renderToastItem(toastItems[toastIndex]);
+                toastEl.classList.add("is-visible");
+              }, 380);
+            }, 6500);
+          }
+        }
+
+        if (toastEl) {
+          toastEl.addEventListener("mouseenter", function () { toastPaused = true; });
+          toastEl.addEventListener("mouseleave", function () { toastPaused = false; });
+          toastEl.addEventListener("click", function (e) {
+            if (e.target === toastClose) return;
+            var sec = document.getElementById("reviews");
+            if (sec) sec.scrollIntoView({ behavior: "smooth" });
+          });
+        }
+        if (toastClose) {
+          toastClose.addEventListener("click", function (e) {
+            e.stopPropagation();
+            toastDismissed = true;
+            try { sessionStorage.setItem("sabaq_toast_dismissed", "1"); } catch (err) {}
+            if (toastTimer) clearInterval(toastTimer);
+            toastEl.classList.remove("is-visible");
+            setTimeout(function () { toastEl.hidden = true; }, 380);
+          });
+        }
+
         function supabaseHeaders(extra) {
           var h = { apikey: SUPABASE_ANON_KEY };
           if (/^eyJ/.test(SUPABASE_ANON_KEY)) {
@@ -1647,6 +1864,7 @@
                 });
                 shownCount = 0;
                 renderReviewsBatch();
+                initReviewToast(allReviews);
               }
             })
             .catch(function () {});
